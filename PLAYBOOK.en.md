@@ -67,6 +67,247 @@ Check the versions before continuing. The first directory contains the kit. The 
     └── falha.yaml             run with a deliberately swapped format
 ```
 
+
+### Files for the first working version
+
+In an empty folder, create the directory tree above and write the complete files below. For longer files, follow the excerpts and consult the linked implementation. Keep the MIT notices next to the samples.
+
+#### `relatorio`
+
+```python
+#!/usr/bin/env python3
+"""Leia tarefas de um arquivo UTF-8 ou da entrada padrão."""
+import argparse
+import re
+import sys
+from pathlib import Path
+
+from amostras.linha import resumo
+from amostras.quadro import listagem
+
+FORMATOS = {"linha": resumo.formatar, "quadro": listagem.formatar}
+
+
+def ler_tarefas(linhas):
+    for numero, linha in enumerate(linhas, 1):
+        if not linha.strip():
+            continue
+        resultado = re.fullmatch(r"\[([ xX])\]\s+(.+)", linha.strip())
+        if not resultado or not resultado[2].isprintable():
+            raise ValueError(f"linha {numero} inválida. Use [ ] tarefa ou [x] tarefa")
+        yield resultado[1] != " ", resultado[2]
+
+
+def contar(tarefas):
+    total = 0
+    pendentes = []
+    for feita, nome in tarefas:
+        total += 1
+        if not feita:
+            pendentes.append(nome)
+    return total, pendentes
+
+
+def gerar(linhas, formatar, leitor=ler_tarefas, agregador=contar):
+    return formatar(*agregador(leitor(linhas)))
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("arquivo", nargs="?", type=Path)
+    cli.add_argument("--formato", choices=FORMATOS, default="linha")
+    args = cli.parse_args()
+    try:
+        if args.arquivo:
+            with args.arquivo.open(encoding="utf-8") as linhas:
+                print(gerar(linhas, FORMATOS[args.formato]))
+        else:
+            print(gerar(sys.stdin, FORMATOS[args.formato]))
+    except (OSError, ValueError) as erro:
+        cli.error(str(erro))
+
+
+if __name__ == "__main__":
+    main()
+```
+
+#### `amostras/linha/resumo.py`
+
+```python
+def formatar(total, pendentes):
+    return f"Total: {total} | Concluídas: {total - len(pendentes)} | Pendentes: {len(pendentes)}"
+```
+
+#### `amostras/quadro/listagem.py`
+
+```python
+def formatar(total, pendentes):
+    linhas = [f"Em aberto ({len(pendentes)} de {total})"]
+    return "\n".join(linhas + [f"- {nome}" for nome in pendentes])
+```
+
+#### `amostras/quadro/test_listagem.py`
+
+```python
+import unittest
+from listagem import formatar
+
+
+class TestQuadro(unittest.TestCase):
+    def test_vazio(self):
+        self.assertEqual(formatar(0, []), "Em aberto (0 de 0)")
+```
+
+#### `materializar`
+
+```python
+#!/usr/bin/env python3
+"""Crie as duas amostras didáticas em um diretório temporário indicado."""
+import argparse
+from pathlib import Path
+import shutil
+import tempfile
+
+from kit import executar, exigir, git
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("destino", type=Path)
+    destino = cli.parse_args().destino.resolve()
+    destino.mkdir(parents=True, exist_ok=True)
+    raiz = Path(__file__).resolve().parent / "amostras"
+    for nome, fontes in [("linha", ["resumo.py"]), ("quadro", ["listagem.py", "test_listagem.py"])]:
+        alvo = destino / nome
+        with tempfile.TemporaryDirectory(dir=destino) as temporario:
+            repo = Path(temporario) / nome
+            repo.mkdir()
+            for arquivo in ["LICENSE", *fontes]:
+                shutil.copyfile(raiz / nome / arquivo, repo / arquivo)
+            git(repo, "init", "--template=", "-b", "main")
+            git(repo, "add", "--", "LICENSE", *fontes)
+            git(repo, "commit", "-m", f"Amostra didática MIT: {nome}")
+            commit = git(repo, "rev-parse", "HEAD")
+            exigir(not alvo.is_symlink(), f"destino inválido: {alvo}")
+            if alvo.exists():
+                exigir((alvo / ".git").is_dir() and git(alvo, "rev-parse", "HEAD") == commit,
+                       f"destino já ocupado: {alvo}")
+            else:
+                repo.rename(alvo)
+            print(nome, commit.decode().strip())
+
+
+if __name__ == "__main__":
+    executar(main)
+```
+
+#### `ensaio-demo`
+
+```python
+#!/usr/bin/env python3
+"""Liste ações para observação manual ou confira um registro de ensaio."""
+import argparse
+from kit import campos, executar, exigir, identificador, ler, lista, texto
+
+
+def indexar(arquivo, raiz, esquema):
+    itens = {}
+    for item in lista(ler(arquivo, raiz), raiz):
+        campos(item, esquema)
+        chave = identificador(item["id"])
+        exigir(chave not in itens, f"ID duplicado: {chave}")
+        for campo, valor in item.items():
+            texto(valor, campo)
+        itens[chave] = item
+    return itens
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("roteiro")
+    cli.add_argument("--registro")
+    args = cli.parse_args()
+    passos = indexar(args.roteiro, "passos", "id acao esperado")
+    registros = {}
+    if args.registro is not None:
+        registros = indexar(args.registro, "registros", "id status autor evidencia")
+        for chave, r in registros.items():
+            exigir(chave in passos, f"ID desconhecido: {chave}")
+            exigir(r["status"] in ("ok", "falha"), "status exige ok ou falha")
+            exigir(r["autor"] in ("humano", "agente"), "autor exige humano ou agente")
+    falhas = pendentes = 0
+    print("Checklist manual. Apenas declarações do observador.")
+    for chave, passo in passos.items():
+        r = registros.get(chave)
+        estado = r["status"] if r else "pendente"
+        print(f"[{estado}] {chave} | {passo['acao']} | Esperado: {passo['esperado']}")
+        if r:
+            print(f"  {r['autor']}: {r['evidencia']}")
+            falhas += estado == "falha"
+        else:
+            pendentes += 1
+    print(f"OK declarados: {len(registros)-falhas} | Pendentes: {pendentes} | Falhas: {falhas}")
+    if args.registro is not None:
+        return 1 if falhas else 3 if pendentes else 0
+
+
+if __name__ == "__main__":
+    executar(main)
+```
+
+#### `requirements.txt`
+
+```text
+PyYAML>=6.0,<7
+```
+
+#### [`kit.py`](kit.py)
+
+```python
+def git(pasta, *args):
+    ambiente = dict(PATH=os.defpath, GIT_CONFIG_NOSYSTEM="1",
+                    GIT_CONFIG_GLOBAL=os.devnull, GIT_ALLOW_PROTOCOL="",
+                    GIT_NO_LAZY_FETCH="1", GIT_NO_REPLACE_OBJECTS="1",
+                    GIT_TERMINAL_PROMPT="0", LC_ALL="C",
+                    GIT_AUTHOR_DATE="2026-12-20T00:00:00Z",
+                    GIT_COMMITTER_DATE="2026-12-20T00:00:00Z")
+    try:
+        return subprocess.run(
+            ["git", "--no-pager", "-c", "core.hooksPath=/dev/null",
+             "-c", "core.fsmonitor=false", "-c", "user.name=inematds",
+             "-c", "user.email=inematds@gmail.com", *args],
+            cwd=pasta, env=ambiente, stdin=subprocess.DEVNULL,
+            capture_output=True, check=True, timeout=30).stdout
+    except (subprocess.SubprocessError, OSError) as erro:
+        raise ValueError(f"Git falhou em {pasta!s} ({args[0]}). Confira a raiz, HEAD e objetos locais.") from erro
+```
+
+#### [`comparar-repos`](comparar-repos)
+
+```python
+def snapshot(pasta):
+    exigir((pasta / ".git").exists(), f"fora da raiz Git: {pasta}")
+    commit = git(pasta, "rev-parse", "--verify", "HEAD^{commit}").strip()
+    exigir(re.fullmatch(rb"[a-f0-9]{40}(?:[a-f0-9]{24})?", commit), "HEAD inválido")
+    dados = git(pasta, "ls-tree", "-r", "-l", "-z", commit.decode())
+    arquivos = {}
+    for item in dados.split(b"\0"):
+        if not item:
+            continue
+        meta, nome = item.split(b"\t", 1)
+        modo, tipo, _, tamanho = meta.split()
+        if tipo == b"commit":
+            continue
+        exigir(tipo == b"blob" and tamanho.isdigit(), "arquivo Git sem tamanho")
+        arquivos[nome.decode("utf-8", "surrogateescape")] = int(tamanho)
+    return commit.decode(), arquivos
+```
+
+```bash
+chmod +x relatorio materializar comparar-repos ensaio-demo
+python3 -m unittest -v
+```
+
 ## 1. Track open-source alternatives
 
 Select local source files with known origins. The script creates the `linha` and `quadro` repositories with their respective MIT notices. Read [materializar](materializar) for the exact list of source files. Each copy gets an initial revision with a fixed date. A different repository at the same destination causes an error and remains intact.
