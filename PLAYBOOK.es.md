@@ -88,6 +88,8 @@ Comprueba las versiones antes de seguir. La primera carpeta contiene el kit. La 
     └── falha.yaml             ejecución con el formato cambiado a propósito
 ```
 
+En la ruta B, la carpeta de trabajo contiene solo los archivos que usas en ese recorrido. El `PLAYBOOK.md` del árbol de archivos no hace falta ahí, y el `README.md` es el fragmento que se muestra más abajo.
+
 ### Cómo montar los archivos a partir del contrato
 
 | Pieza | Qué escribir | Código y prueba |

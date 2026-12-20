@@ -88,6 +88,8 @@ Check the versions before continuing. The first directory contains the kit. The 
     └── falha.yaml             run with a deliberately swapped format
 ```
 
+In Path B, the workshop folder contains only the files used along that path. The `PLAYBOOK.md` from the file tree isn’t needed there, and the `README.md` is the excerpt shown below.
+
 ### Build the files from the contract
 
 | Component | What to write | Code and verification |

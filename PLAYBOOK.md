@@ -88,6 +88,8 @@ Confira as versões antes de prosseguir. A primeira pasta contém o kit. A segun
     └── falha.yaml             rodada com formato trocado de propósito
 ```
 
+No caminho B, a oficina fica só com os arquivos que o percurso usa. O `PLAYBOOK.md` da árvore não é necessário ali, e o `README.md` é o trecho mostrado mais abaixo.
+
 ### Como montar os arquivos a partir do contrato
 
 | Peça | O que escrever | Código e prova |
