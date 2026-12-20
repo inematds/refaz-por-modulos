@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Liste ações para observação manual ou confira um registro de ensaio."""
+import argparse
+from kit import campos, executar, exigir, identificador, ler, lista, texto
+
+
+def indexar(arquivo, raiz, esquema):
+    itens = {}
+    for item in lista(ler(arquivo, raiz), raiz):
+        campos(item, esquema)
+        chave = identificador(item["id"])
+        exigir(chave not in itens, f"ID duplicado: {chave}")
+        for campo, valor in item.items():
+            texto(valor, campo)
+        itens[chave] = item
+    return itens
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("roteiro")
+    cli.add_argument("--registro")
+    args = cli.parse_args()
+    passos = indexar(args.roteiro, "passos", "id acao esperado")
+    registros = {}
+    if args.registro is not None:
+        registros = indexar(args.registro, "registros", "id status autor evidencia")
+        for chave, r in registros.items():
+            exigir(chave in passos, f"ID desconhecido: {chave}")
+            exigir(r["status"] in ("ok", "falha"), "status exige ok ou falha")
+            exigir(r["autor"] in ("humano", "agente"), "autor exige humano ou agente")
+    falhas = pendentes = 0
+    print("Checklist manual. Apenas declarações do observador.")
+    for chave, passo in passos.items():
+        r = registros.get(chave)
+        estado = r["status"] if r else "pendente"
+        print(f"[{estado}] {chave} | {passo['acao']} | Esperado: {passo['esperado']}")
+        if r:
+            print(f"  {r['autor']}: {r['evidencia']}")
+            falhas += estado == "falha"
+        else:
+            pendentes += 1
+    print(f"OK declarados: {len(registros)-falhas} | Pendentes: {pendentes} | Falhas: {falhas}")
+    if args.registro is not None:
+        return 1 if falhas else 3 if pendentes else 0
+
+
+if __name__ == "__main__":
+    executar(main)

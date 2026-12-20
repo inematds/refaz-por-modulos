@@ -1,0 +1,4 @@
+[x] Separar os livros
+[ ] Reservar a sala
+[X] Conferir a lista
+[ ] Enviar os convites

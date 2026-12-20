@@ -1,0 +1,10 @@
+passos:
+  - id: totais
+    acao: Leia tarefas.txt no formato linha.
+    esperado: Quatro tarefas, duas concluídas e duas pendentes.
+  - id: nomes
+    acao: Leia o mesmo arquivo no formato quadro.
+    esperado: Apenas Reservar a sala e Enviar os convites, nessa ordem, sob Em aberto (2 de 4).
+  - id: vazio
+    acao: Envie uma entrada vazia ao formato quadro.
+    esperado: Em aberto (0 de 0) sem itens.

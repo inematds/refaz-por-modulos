@@ -1,0 +1,5 @@
+modulos:
+  resumo: ["**/resumo.py"]
+  lista: ["**/listagem.py"]
+  testes: ["**/test_*.py"]
+  leitura: ["**/leitor.py"]

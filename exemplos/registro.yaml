@@ -1,0 +1,13 @@
+registros:
+  - id: totais
+    status: ok
+    autor: agente
+    evidencia: "Total: 4 | Concluídas: 2 | Pendentes: 2"
+  - id: nomes
+    status: ok
+    autor: agente
+    evidencia: "Em aberto (2 de 4) seguido de - Reservar a sala e - Enviar os convites."
+  - id: vazio
+    status: ok
+    autor: agente
+    evidencia: "Com /dev/null, vi somente Em aberto (0 de 0)."

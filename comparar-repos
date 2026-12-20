@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Compare os arquivos de HEAD de repositórios locais."""
+import argparse
+import fnmatch
+import re
+from functools import lru_cache
+from pathlib import Path
+
+from kit import executar, exigir, git, ler, lista, texto
+
+
+def padrao(valor):
+    partes = texto(valor, "glob").split("/")
+    exigir(all(p not in ("", ".", "..") and not set(p) & set("[]\\:")
+               and ("**" not in p or p == "**") for p in partes),
+           f"glob inválido: {valor}")
+    return partes
+
+
+def combina(caminho, partes):
+    nomes = caminho.split("/")
+
+    @lru_cache(None)
+    def casar(i, j):
+        if j == len(partes):
+            return i == len(nomes)
+        if partes[j] == "**":
+            return casar(i, j+1) or (i < len(nomes) and casar(i+1, j))
+        return (i < len(nomes) and fnmatch.fnmatchcase(nomes[i], partes[j])
+                and casar(i+1, j+1))
+
+    return casar(0, 0)
+
+
+def snapshot(pasta):
+    exigir((pasta / ".git").exists(), f"fora da raiz Git: {pasta}")
+    commit = git(pasta, "rev-parse", "--verify", "HEAD^{commit}").strip()
+    exigir(re.fullmatch(rb"[a-f0-9]{40}(?:[a-f0-9]{24})?", commit), "HEAD inválido")
+    dados = git(pasta, "ls-tree", "-r", "-l", "-z", commit.decode())
+    arquivos = {}
+    for item in dados.split(b"\0"):
+        if not item:
+            continue
+        meta, nome = item.split(b"\t", 1)
+        modo, tipo, _, tamanho = meta.split()
+        if tipo == b"commit":
+            continue
+        exigir(tipo == b"blob" and tamanho.isdigit(), "arquivo Git sem tamanho")
+        arquivos[nome.decode("utf-8", "surrogateescape")] = int(tamanho)
+    return commit.decode(), arquivos
+
+
+def mostrar(caminhos):
+    return ", ".join(repr(p) for p in caminhos) or "—"
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("mapa")
+    cli.add_argument("repos", nargs="+", type=Path)
+    args = cli.parse_args()
+    mapa = ler(args.mapa, "modulos")
+    exigir(isinstance(mapa, dict) and mapa, "modulos exige mapa não vazio")
+    regras = {texto(k, "módulo"): [padrao(g) for g in lista(v, "globs")]
+              for k, v in mapa.items()}
+    pastas = [p.resolve() for p in args.repos]
+    exigir(len(set(pastas)) == len(pastas), "repositório duplicado")
+    repos = {f"R{i}": (p, *snapshot(p)) for i, p in enumerate(pastas, 1)}
+    for chave, (p, commit, arquivos) in repos.items():
+        print(f"{chave} {str(p)!r} HEAD {commit} | {len(arquivos)} arquivos | {sum(arquivos.values())} bytes")
+        licencas, testes = [], []
+        for nome in arquivos:
+            *dirs, base = nome.lower().split("/")
+            if re.match(r"^(licen[cs]e|copying|notice|unlicense)([._-]|$)", base) or "licenses" in dirs:
+                licencas.append(nome)
+            if set(dirs) & {"test", "tests", "testes", "__tests__", "spec"} or re.search(
+                    r"(^test_|[._-](test|spec)\.|Test\.java$)", nome.split("/")[-1]):
+                testes.append(nome)
+        print("Licença e avisos (conferência humana obrigatória):", mostrar(licencas))
+        print(f"Testes candidatos ({len(testes)}, sem execução):", mostrar(testes))
+    print("Módulo", *repos, sep="\t")
+    for modulo, globs in regras.items():
+        print(modulo, *(mostrar(n for n in arquivos if any(combina(n, g) for g in globs))
+                        for _, _, arquivos in repos.values()), sep="\t")
+
+
+if __name__ == "__main__":
+    executar(main)

@@ -1,0 +1,5 @@
+registros:
+  - id: nomes
+    status: falha
+    autor: agente
+    evidencia: "Selecionei linha de propósito. Vi Total: 4 | Concluídas: 2 | Pendentes: 2, sem os nomes esperados."

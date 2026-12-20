@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""Crie as duas amostras didáticas em um diretório temporário indicado."""
+import argparse
+from pathlib import Path
+import shutil
+import tempfile
+
+from kit import executar, exigir, git
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("destino", type=Path)
+    destino = cli.parse_args().destino.resolve()
+    destino.mkdir(parents=True, exist_ok=True)
+    raiz = Path(__file__).resolve().parent / "amostras"
+    for nome, fontes in [("linha", ["resumo.py"]), ("quadro", ["listagem.py", "test_listagem.py"])]:
+        alvo = destino / nome
+        with tempfile.TemporaryDirectory(dir=destino) as temporario:
+            repo = Path(temporario) / nome
+            repo.mkdir()
+            for arquivo in ["LICENSE", *fontes]:
+                shutil.copyfile(raiz / nome / arquivo, repo / arquivo)
+            git(repo, "init", "--template=", "-b", "main")
+            git(repo, "add", "--", "LICENSE", *fontes)
+            git(repo, "commit", "-m", f"Amostra didática MIT: {nome}")
+            commit = git(repo, "rev-parse", "HEAD")
+            exigir(not alvo.is_symlink(), f"destino inválido: {alvo}")
+            if alvo.exists():
+                exigir((alvo / ".git").is_dir() and git(alvo, "rev-parse", "HEAD") == commit,
+                       f"destino já ocupado: {alvo}")
+            else:
+                repo.rename(alvo)
+            print(nome, commit.decode().strip())
+
+
+if __name__ == "__main__":
+    executar(main)
