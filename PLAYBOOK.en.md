@@ -15,7 +15,9 @@ Work only with public demos and documentation, your own requirements, and open-s
 
 Kit v1.0.0. Tested on Linux with Python 3.12.3, Git 2.43.0, and PyYAML 6.0.1. On December 20, 2026, the local run incurred R$ 0 in service charges. It made no network, API, or model calls. Human time, equipment, energy, and subscriptions were outside the measurement.
 
-Start at the root of your local copy of the kit. Use the same Bash session throughout. The command creates an empty directory and copies only the required files. The prompts are optional and intended for subscription access to Claude Code or Codex. You can complete the local walkthrough on your own. Keep private data out of the prompts.
+There are two ways to set up the kit in your workspace. In Path A, you download the ready-to-use kit. In Path B, you start with an empty folder and write each file using the content on this page. Steps 1 through 6 are the same for both paths. Use the same Bash session throughout. The prompts are optional and intended for subscription access to Claude Code or Codex. You can complete the local walkthrough on your own. Keep private data out of the prompts.
+
+### Path A: Download the ready-to-use kit
 
 From an empty workspace, clone the kit and enter it:
 
@@ -24,11 +26,30 @@ git clone https://github.com/inematds/refaz-por-modulos.git
 cd refaz-por-modulos
 ```
 
+The next block creates a new workshop folder (`oficina`) and copies only the required files.
+
 ```bash
 origem=$PWD
 oficina=$(mktemp -d)
 cd "$oficina"
 cp -R "$origem"/{README.md,PLAYBOOK.md,LICENSE,.gitignore,requirements.txt,kit.py,relatorio,materializar,comparar-repos,ensaio-demo,test_kit.py,amostras,exemplos} .
+```
+
+### Path B: Build the kit from an empty folder
+
+Create the workshop folder and its subfolders. Then write each file in the “Files for the first working version” section below and return here to check the environment.
+
+```bash
+oficina=$(mktemp -d)
+cd "$oficina"
+mkdir -p amostras/linha amostras/quadro exemplos
+```
+
+### Check the environment
+
+For either path, run the block below from the workshop folder.
+
+```bash
 python3 -V
 git --version
 python3 -c 'import yaml; print(yaml.__version__)'
@@ -40,16 +61,16 @@ Check the versions before continuing. The first directory contains the kit. The 
 
 ```text
 .
-├── README.md                  learning path and demo
+├── README.md                  walkthrough and demo
 ├── PLAYBOOK.md                build instructions
-├── LICENSE                    kit MIT notice
+├── LICENSE                    MIT notice for the kit
 ├── .gitignore                 caches, virtual environment, and logs
 ├── requirements.txt           supported PyYAML version range
-├── kit.py                     safe reading, validation, and local Git
-├── materializar               sets up the two sample repositories
-├── comparar-repos             matches file paths against the map
+├── kit.py                     safe reads, validation, and local Git
+├── materializar               sets up the two example repositories
+├── comparar-repos             matches paths against the map
 ├── ensaio-demo                lists steps and summarizes observations
-├── relatorio                  reader, counter, and format selection
+├── relatorio                  reads tasks, counts them, and selects the format
 ├── test_kit.py                local unittest suite
 ├── amostras/
 │   ├── linha/
@@ -67,10 +88,132 @@ Check the versions before continuing. The first directory contains the kit. The 
     └── falha.yaml             run with a deliberately swapped format
 ```
 
+### Build the files from the contract
+
+| Component | What to write | Code and verification |
+|---|---|---|
+| Reading and aggregation | Convert each line into a pair containing the status and name. Count all tasks and preserve the order of open tasks. | [relatorio](relatorio), functions `ler_tarefas`, `contar`, and `gerar` |
+| Formats | Accept the total and the list of open tasks. Return a line of totals or a table of names. | [resumo.py](amostras/linha/resumo.py) and [listagem.py](amostras/quadro/listagem.py). Each file contains the full implementation. |
+| Local access | Validate the YAML and read Git metadata without running project code. | [kit.py](kit.py), functions `ler` and `git` |
+| Matrix | Pin the commit, list the files, and apply the patterns by module. Show the paths for inspection before selecting the component. | [comparar-repos](comparar-repos), functions `snapshot` and `main` |
+| Demo run | Index the script and observations by identifier. Count failures and pending items separately. | [ensaio-demo](ensaio-demo), functions `indexar` and `main` |
+| Verification | Exercise both outputs, invalid inputs, local changes, and OK, partial, and failed records. | [test_kit.py](test_kit.py), `python3 -m unittest -v` |
+
+To reimplement the kit on your own, write one file at a time in the order shown in the table and run the tests at the end of this section. The blocks below provide the reference content for each file.
 
 ### Files for the first working version
 
-In an empty folder, create the directory tree above and write the complete files below. For longer files, follow the excerpts and consult the linked implementation. Keep the MIT notices next to the samples.
+In Path B, save each file at the path in its heading using the exact contents of the block. End the last line with a newline. In Path A, the clone already contains the files, and you can use the blocks to check them. This section provides the full contents of all but two files. For `README.md` and `test_kit.py`, it includes the excerpt used in the walkthrough and a link to the full file.
+
+#### `.gitignore`
+
+```text
+__pycache__/
+*.py[cod]
+*.log
+.venv/
+```
+
+#### `requirements.txt`
+
+```text
+PyYAML>=6.0,<7
+```
+
+#### `LICENSE`
+
+```text
+MIT License
+
+Copyright (c) 2026 inematds
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+All three notices (`LICENSE`, `amostras/linha/LICENSE`, and `amostras/quadro/LICENSE`) are identical. Each is 1065 bytes and lists the MIT license, the year 2026, and inematds as the copyright holder. Save the block once and copy it to both sample folders.
+
+```bash
+cp LICENSE amostras/linha/LICENSE
+cp LICENSE amostras/quadro/LICENSE
+```
+
+#### `exemplos/tarefas.txt`
+
+```text
+[x] Separar os livros
+[ ] Reservar a sala
+[X] Conferir a lista
+[ ] Enviar os convites
+```
+
+#### `exemplos/mapa.yaml`
+
+```yaml
+modulos:
+  resumo: ["**/resumo.py"]
+  lista: ["**/listagem.py"]
+  testes: ["**/test_*.py"]
+  leitura: ["**/leitor.py"]
+```
+
+#### `exemplos/demo.yaml`
+
+```yaml
+passos:
+  - id: totais
+    acao: Leia tarefas.txt no formato linha.
+    esperado: Quatro tarefas, duas concluídas e duas pendentes.
+  - id: nomes
+    acao: Leia o mesmo arquivo no formato quadro.
+    esperado: Apenas Reservar a sala e Enviar os convites, nessa ordem, sob Em aberto (2 de 4).
+  - id: vazio
+    acao: Envie uma entrada vazia ao formato quadro.
+    esperado: Em aberto (0 de 0) sem itens.
+```
+
+#### `exemplos/registro.yaml`
+
+```yaml
+registros:
+  - id: totais
+    status: ok
+    autor: agente
+    evidencia: "Total: 4 | Concluídas: 2 | Pendentes: 2"
+  - id: nomes
+    status: ok
+    autor: agente
+    evidencia: "Em aberto (2 de 4) seguido de - Reservar a sala e - Enviar os convites."
+  - id: vazio
+    status: ok
+    autor: agente
+    evidencia: "Com /dev/null, vi somente Em aberto (0 de 0)."
+```
+
+#### `exemplos/falha.yaml`
+
+```yaml
+registros:
+  - id: nomes
+    status: falha
+    autor: agente
+    evidencia: "Selecionei linha de propósito. Vi Total: 4 | Concluídas: 2 | Pendentes: 2, sem os nomes esperados."
+```
 
 #### `relatorio`
 
@@ -158,6 +301,105 @@ class TestQuadro(unittest.TestCase):
         self.assertEqual(formatar(0, []), "Em aberto (0 de 0)")
 ```
 
+#### `kit.py`
+
+```python
+"""Validação compartilhada e Git local."""
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+try:
+    import yaml
+except ImportError:
+    sys.exit("Dependência ausente. Consulte requirements.txt (PyYAML).")
+
+
+def exigir(condicao, mensagem):
+    if not condicao:
+        raise ValueError(mensagem)
+
+
+def texto(valor, campo):
+    exigir(isinstance(valor, str) and valor.strip() and valor.isprintable(),
+           f"{campo} exige texto visível em uma linha")
+    return valor
+
+
+def identificador(valor):
+    exigir(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", texto(valor, "ID")),
+           "ID inválido")
+    return valor
+
+
+def campos(objeto, nomes):
+    exigir(isinstance(objeto, dict) and set(objeto) == set(nomes.split()),
+           f"campos exigidos exatamente: {nomes}")
+    return objeto
+
+
+def lista(valor, campo):
+    exigir(isinstance(valor, list) and valor, f"{campo} exige lista não vazia")
+    return valor
+
+
+def conferir(no, vistos):
+    # safe_load sozinho conserva apenas a última ocorrência de uma chave.
+    exigir(no is not None and no not in vistos, "YAML vazio ou com alias")
+    vistos.add(no)
+    if isinstance(no, yaml.MappingNode):
+        exigir(no.tag == "tag:yaml.org,2002:map", "mapa YAML inválido")
+        chaves = set()
+        for chave, filho in no.value:
+            exigir(chave.tag == "tag:yaml.org,2002:str", "chave deve ser texto")
+            exigir(chave.value not in chaves, "chave duplicada no YAML")
+            chaves.add(chave.value)
+            conferir(filho, vistos)
+    elif isinstance(no, yaml.SequenceNode):
+        exigir(no.tag == "tag:yaml.org,2002:seq", "lista YAML inválida")
+        for filho in no.value:
+            conferir(filho, vistos)
+    else:
+        exigir(no.tag == "tag:yaml.org,2002:str", "use texto entre aspas para números ou booleanos")
+
+
+def ler(arquivo, raiz):
+    dados = Path(arquivo).read_text(encoding="utf-8")
+    try:
+        conferir(yaml.compose(dados, Loader=yaml.SafeLoader), set())
+        return campos(yaml.safe_load(dados), raiz)[raiz]
+    except (yaml.YAMLError, RecursionError) as erro:
+        raise ValueError(f"YAML inválido em {arquivo}") from erro
+
+
+def git(pasta, *args):
+    ambiente = dict(PATH=os.defpath, GIT_CONFIG_NOSYSTEM="1",
+                    GIT_CONFIG_GLOBAL=os.devnull, GIT_ALLOW_PROTOCOL="",
+                    GIT_NO_LAZY_FETCH="1", GIT_NO_REPLACE_OBJECTS="1",
+                    GIT_TERMINAL_PROMPT="0", LC_ALL="C",
+                    GIT_AUTHOR_DATE="2026-12-20T00:00:00Z",
+                    GIT_COMMITTER_DATE="2026-12-20T00:00:00Z")
+    try:
+        return subprocess.run(
+            ["git", "--no-pager", "-c", "core.hooksPath=/dev/null",
+             "-c", "core.fsmonitor=false", "-c", "user.name=inematds",
+             "-c", "user.email=inematds@gmail.com", *args],
+            cwd=pasta, env=ambiente, stdin=subprocess.DEVNULL,
+            capture_output=True, check=True, timeout=30).stdout
+    except (subprocess.SubprocessError, OSError) as erro:
+        raise ValueError(f"Git falhou em {pasta!s} ({args[0]}). Confira a raiz, HEAD e objetos locais.") from erro
+
+
+def executar(main):
+    try:
+        sys.exit(main())
+    except (OSError, ValueError, RuntimeError) as erro:
+        print(f"Erro: {erro}", file=sys.stderr)
+        sys.exit(2)
+```
+
 #### `materializar`
 
 ```python
@@ -195,6 +437,99 @@ def main():
             else:
                 repo.rename(alvo)
             print(nome, commit.decode().strip())
+
+
+if __name__ == "__main__":
+    executar(main)
+```
+
+#### `comparar-repos`
+
+```python
+#!/usr/bin/env python3
+"""Compare os arquivos de HEAD de repositórios locais."""
+import argparse
+import fnmatch
+import re
+from functools import lru_cache
+from pathlib import Path
+
+from kit import executar, exigir, git, ler, lista, texto
+
+
+def padrao(valor):
+    partes = texto(valor, "glob").split("/")
+    exigir(all(p not in ("", ".", "..") and not set(p) & set("[]\\:")
+               and ("**" not in p or p == "**") for p in partes),
+           f"glob inválido: {valor}")
+    return partes
+
+
+def combina(caminho, partes):
+    nomes = caminho.split("/")
+
+    @lru_cache(None)
+    def casar(i, j):
+        if j == len(partes):
+            return i == len(nomes)
+        if partes[j] == "**":
+            return casar(i, j+1) or (i < len(nomes) and casar(i+1, j))
+        return (i < len(nomes) and fnmatch.fnmatchcase(nomes[i], partes[j])
+                and casar(i+1, j+1))
+
+    return casar(0, 0)
+
+
+def snapshot(pasta):
+    exigir((pasta / ".git").exists(), f"fora da raiz Git: {pasta}")
+    commit = git(pasta, "rev-parse", "--verify", "HEAD^{commit}").strip()
+    exigir(re.fullmatch(rb"[a-f0-9]{40}(?:[a-f0-9]{24})?", commit), "HEAD inválido")
+    dados = git(pasta, "ls-tree", "-r", "-l", "-z", commit.decode())
+    arquivos = {}
+    for item in dados.split(b"\0"):
+        if not item:
+            continue
+        meta, nome = item.split(b"\t", 1)
+        modo, tipo, _, tamanho = meta.split()
+        if tipo == b"commit":
+            continue
+        exigir(tipo == b"blob" and tamanho.isdigit(), "arquivo Git sem tamanho")
+        arquivos[nome.decode("utf-8", "surrogateescape")] = int(tamanho)
+    return commit.decode(), arquivos
+
+
+def mostrar(caminhos):
+    return ", ".join(repr(p) for p in caminhos) or "—"
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("mapa")
+    cli.add_argument("repos", nargs="+", type=Path)
+    args = cli.parse_args()
+    mapa = ler(args.mapa, "modulos")
+    exigir(isinstance(mapa, dict) and mapa, "modulos exige mapa não vazio")
+    regras = {texto(k, "módulo"): [padrao(g) for g in lista(v, "globs")]
+              for k, v in mapa.items()}
+    pastas = [p.resolve() for p in args.repos]
+    exigir(len(set(pastas)) == len(pastas), "repositório duplicado")
+    repos = {f"R{i}": (p, *snapshot(p)) for i, p in enumerate(pastas, 1)}
+    for chave, (p, commit, arquivos) in repos.items():
+        print(f"{chave} {str(p)!r} HEAD {commit} | {len(arquivos)} arquivos | {sum(arquivos.values())} bytes")
+        licencas, testes = [], []
+        for nome in arquivos:
+            *dirs, base = nome.lower().split("/")
+            if re.match(r"^(licen[cs]e|copying|notice|unlicense)([._-]|$)", base) or "licenses" in dirs:
+                licencas.append(nome)
+            if set(dirs) & {"test", "tests", "testes", "__tests__", "spec"} or re.search(
+                    r"(^test_|[._-](test|spec)\.|Test\.java$)", nome.split("/")[-1]):
+                testes.append(nome)
+        print("Licença e avisos (conferência humana obrigatória):", mostrar(licencas))
+        print(f"Testes candidatos ({len(testes)}, sem execução):", mostrar(testes))
+    print("Módulo", *repos, sep="\t")
+    for modulo, globs in regras.items():
+        print(modulo, *(mostrar(n for n in arquivos if any(combina(n, g) for g in globs))
+                        for _, _, arquivos in repos.values()), sep="\t")
 
 
 if __name__ == "__main__":
@@ -255,58 +590,132 @@ if __name__ == "__main__":
     executar(main)
 ```
 
-#### `requirements.txt`
+#### [`README.md`](README.md) (excerpt)
+
+Step 2 reads the public demo at the beginning of `README.md`, up to the heading "O processo, do início ao fim". In Path B, save the excerpt below as `README.md`. The full file is available at [README.md](https://github.com/inematds/refaz-por-modulos/blob/main/README.md).
+
+````markdown
+# Refaz por módulos
+
+Você pode transformar um comportamento visto em um demo público em um app seu com peças trocáveis. O kit compara repositórios Git locais por módulo e organiza o ensaio antes da gravação. No exemplo trabalhado, o mesmo arquivo de tarefas alimenta dois formatos de relatório.
+
+```sh
+./relatorio exemplos/tarefas.txt
+./relatorio --formato quadro exemplos/tarefas.txt
+```
 
 ```text
-PyYAML>=6.0,<7
+Total: 4 | Concluídas: 2 | Pendentes: 2
+Em aberto (2 de 4)
+- Reservar a sala
+- Enviar os convites
 ```
 
-#### [`kit.py`](kit.py)
+Esta é a demonstração pública de referência do exercício. A saída acima mostra duas execuções. Você também pode usar a entrada padrão. Cada linha UTF-8 começa com `[ ]`, `[x]` ou `[X]`, seguida de espaço e descrição. Linhas vazias são ignoradas. Uma tarefa inválida interrompe o relatório e indica a linha.
+
+## O processo, do início ao fim
+````
+
+#### [`test_kit.py`](test_kit.py) (excerpt)
+
+The full suite has 12 test cases and is available at [test_kit.py](https://github.com/inematds/refaz-por-modulos/blob/main/test_kit.py). In Path A, the clone already contains it. In Path B, save the full file from the link or save the excerpt below as `test_kit.py`. The excerpt runs on its own and includes three representative cases covering repeated repository setup, both outputs and an invalid input, and OK, failed, and partial records.
 
 ```python
-def git(pasta, *args):
-    ambiente = dict(PATH=os.defpath, GIT_CONFIG_NOSYSTEM="1",
-                    GIT_CONFIG_GLOBAL=os.devnull, GIT_ALLOW_PROTOCOL="",
-                    GIT_NO_LAZY_FETCH="1", GIT_NO_REPLACE_OBJECTS="1",
-                    GIT_TERMINAL_PROMPT="0", LC_ALL="C",
-                    GIT_AUTHOR_DATE="2026-12-20T00:00:00Z",
-                    GIT_COMMITTER_DATE="2026-12-20T00:00:00Z")
-    try:
-        return subprocess.run(
-            ["git", "--no-pager", "-c", "core.hooksPath=/dev/null",
-             "-c", "core.fsmonitor=false", "-c", "user.name=inematds",
-             "-c", "user.email=inematds@gmail.com", *args],
-            cwd=pasta, env=ambiente, stdin=subprocess.DEVNULL,
-            capture_output=True, check=True, timeout=30).stdout
-    except (subprocess.SubprocessError, OSError) as erro:
-        raise ValueError(f"Git falhou em {pasta!s} ({args[0]}). Confira a raiz, HEAD e objetos locais.") from erro
+import runpy
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+from kit import git
+
+RAIZ = Path(__file__).resolve().parent
+EX = RAIZ / "exemplos"
+MAPA = EX / "mapa.yaml"
+DEMO = EX / "demo.yaml"
+
+
+class Kit(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.d = Path(temp.name)
+        self.linha = self.d / "linha"
+        self.quadro = self.d / "quadro"
+
+    def rodar(self, programa, *args, codigo=0, entrada=""):
+        r = subprocess.run([RAIZ / programa, *args], cwd=self.d, text=True,
+                           input=entrada, capture_output=True, timeout=15)
+        self.assertEqual(r.returncode, codigo, r.stderr + r.stdout)
+        if codigo == 2:
+            self.assertTrue(r.stderr)
+            self.assertNotIn("Traceback", r.stderr)
+            self.assertFalse(r.stdout)
+        return r.stdout
+
+    def yaml(self, dados):
+        arquivo = self.d / "entrada.yaml"
+        arquivo.write_text(dados, encoding="utf-8")
+        return arquivo
+
+    def test_idempotencia(self):
+        saida = self.rodar("materializar", self.d)
+        self.assertEqual(saida, self.rodar("materializar", self.d))
+        for p in (self.linha, self.quadro):
+            self.assertEqual(git(p, "rev-list", "--count", "HEAD"), b"1\n")
+            self.assertEqual((p / "LICENSE").read_bytes(), (RAIZ / "LICENSE").read_bytes())
+
+    # … os outros casos estão no arquivo inteiro
+
+    def test_registros(self):
+        s = self.rodar("ensaio-demo", DEMO, "--registro", EX / "registro.yaml")
+        self.assertIn("OK declarados: 3", s)
+        s = self.rodar("ensaio-demo", DEMO, "--registro", EX / "falha.yaml", codigo=1)
+        self.assertIn("Pendentes: 2 | Falhas: 1", s)
+        r = self.yaml("registros: [{id: vazio, autor: humano, status: ok, evidencia: zero}]")
+        s = self.rodar("ensaio-demo", DEMO, "--registro", r, codigo=3)
+        self.assertIn("humano: zero", s)
+
+    def test_relatorio(self):
+        dados = "\n[X] Já fiz\n[ ] Café\n[x] Outra\n"
+        self.assertEqual(self.rodar("relatorio", entrada=dados),
+                         "Total: 3 | Concluídas: 2 | Pendentes: 1\n")
+        self.assertEqual(self.rodar("relatorio", "--formato", "quadro", entrada=dados),
+                         "Em aberto (1 de 3)\n- Café\n")
+        self.assertEqual(self.rodar("relatorio", "--formato", "quadro"), "Em aberto (0 de 0)\n")
+        self.rodar("relatorio", entrada="[x] certo\n[ ] ", codigo=2)
+        self.rodar("relatorio", "--formato", "outro", codigo=2)
 ```
 
-#### [`comparar-repos`](comparar-repos)
+#### Verify the setup
 
-```python
-def snapshot(pasta):
-    exigir((pasta / ".git").exists(), f"fora da raiz Git: {pasta}")
-    commit = git(pasta, "rev-parse", "--verify", "HEAD^{commit}").strip()
-    exigir(re.fullmatch(rb"[a-f0-9]{40}(?:[a-f0-9]{24})?", commit), "HEAD inválido")
-    dados = git(pasta, "ls-tree", "-r", "-l", "-z", commit.decode())
-    arquivos = {}
-    for item in dados.split(b"\0"):
-        if not item:
-            continue
-        meta, nome = item.split(b"\t", 1)
-        modo, tipo, _, tamanho = meta.split()
-        if tipo == b"commit":
-            continue
-        exigir(tipo == b"blob" and tamanho.isdigit(), "arquivo Git sem tamanho")
-        arquivos[nome.decode("utf-8", "surrogateescape")] = int(tamanho)
-    return commit.decode(), arquivos
-```
+For either path, run the block below from the workshop folder. The `chmod` command makes the four programs executable.
 
 ```bash
 chmod +x relatorio materializar comparar-repos ensaio-demo
+wc -c LICENSE amostras/linha/LICENSE amostras/quadro/LICENSE .gitignore exemplos/*
 python3 -m unittest -v
+python3 -m unittest discover -v -s amostras/quadro
 ```
+
+Check the file sizes in bytes.
+
+```text
+1065 LICENSE
+1065 amostras/linha/LICENSE
+1065 amostras/quadro/LICENSE
+  36 .gitignore
+ 404 exemplos/demo.yaml
+ 179 exemplos/falha.yaml
+ 119 exemplos/mapa.yaml
+ 363 exemplos/registro.yaml
+  86 exemplos/tarefas.txt
+4382 total
+```
+
+If a number differs, compare the file with its block. A missing final newline or an extra space is usually the cause. Step 4 adds these byte counts, so they need to match.
+
+The first test command runs the kit’s suite in the root directory. It shows `Ran 12 tests` with the full file or `Ran 3 tests` with the excerpt. The `unittest` command searches for tests only in the specified folder. The second command points to `amostras/quadro` and shows `Ran 1 test`. Both end with `OK`.
 
 ## 1. Track open-source alternatives
 
@@ -419,10 +828,11 @@ codigo=0
 ./ensaio-demo exemplos/demo.yaml --registro exemplos/falha.yaml || codigo=$?
 test "$codigo" -eq 1
 python3 -m unittest -v > "$D/testes.log" 2>&1
+python3 -m unittest discover -v -s amostras/quadro >> "$D/testes.log" 2>&1
 cat "$D/testes.log"
 ```
 
-The first record reports three passes. To trigger a failure, we used `linha` in the `nomes` step. The summary omitted the names. The second run reports one failure and two pending items. Exit code 1 confirms a failure was recorded. The suite should end with `OK`.
+The first record reports three passes. To trigger a failure, we used `linha` in the `nomes` step. The summary omitted the names. The second run reports one failure and two pending items. Exit code 1 confirms a failure was recorded. The log should show both suites ending with `OK`.
 
 > Claude Code or Codex via subscription — Treat the script as data. Deliberately choose safe actions in the local app. Compare each output with the expected result. Record only what you observed by ID, including the author, status, and evidence. Leave the remaining items pending. Report the exit code as well.
 

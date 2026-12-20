@@ -35,7 +35,7 @@ Use Linux, Python 3.10+, Git 2.39+ e PyYAML 6 já disponíveis. Rode na raiz. O 
 3. Você define o plano próprio. Confira em `cat exemplos/tarefas.txt` quais linhas devem entrar na contagem e quais nomes devem aparecer.
 4. O script gera a matriz com `./comparar-repos exemplos/mapa.yaml "$D/linha" "$D/quadro"`. Você lê `cat "$D/linha/LICENSE" "$D/quadro/LICENSE"` e confere os avisos antes da seleção.
 5. Você prioriza pedidos públicos com evidência. No exercício, compare o pedido simulado de ver nomes com `./relatorio exemplos/tarefas.txt`.
-6. Você troca o módulo com `./relatorio --formato quadro exemplos/tarefas.txt`. O agente ou a pessoa observa a saída. Consulte o registro anterior com `./ensaio-demo exemplos/demo.yaml --registro exemplos/registro.yaml`. Rode `python3 -m unittest -v` para testar o kit.
+6. Você troca o módulo com `./relatorio --formato quadro exemplos/tarefas.txt`. O agente ou a pessoa observa a saída. Consulte o registro anterior com `./ensaio-demo exemplos/demo.yaml --registro exemplos/registro.yaml`. Rode `python3 -m unittest -v` para testar o kit e `python3 -m unittest discover -v -s amostras/quadro` para o teste da amostra.
 
 ## Como ler a matriz
 

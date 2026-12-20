@@ -35,7 +35,7 @@ Use Linux with Python 3.10+, Git 2.39+, and PyYAML 6 already installed. Run the 
 3. Define your own plan. Use `cat exemplos/tarefas.txt` to check which lines should count and which task names should appear.
 4. Generate the matrix with `./comparar-repos exemplos/mapa.yaml "$D/linha" "$D/quadro"`. Run `cat "$D/linha/LICENSE" "$D/quadro/LICENSE"` and review the notices before making your selection.
 5. Use evidence to prioritize public requests. In this exercise, compare the simulated request to see task names with the output of `./relatorio exemplos/tarefas.txt`.
-6. Switch modules with `./relatorio --formato quadro exemplos/tarefas.txt`. Have the agent or human observer review the output. Read the previous record with `./ensaio-demo exemplos/demo.yaml --registro exemplos/registro.yaml`. Run `python3 -m unittest -v` to test the kit.
+6. Switch modules with `./relatorio --formato quadro exemplos/tarefas.txt`. Have the agent or human observer review the output. Read the previous record with `./ensaio-demo exemplos/demo.yaml --registro exemplos/registro.yaml`. Run `python3 -m unittest -v` to test the kit and `python3 -m unittest discover -v -s amostras/quadro` to run the sample test.
 
 ## How to read the matrix
 
