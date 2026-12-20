@@ -746,11 +746,11 @@ cat exemplos/demo.yaml
 cat "$D/checklist.log"
 ```
 
-> Claude Code mediante suscripción, observador A. Lee solo `demo.log`. Describe cada acción visible y su salida en una ficha A. Separa los hechos de las hipótesis. Limita tu evaluación al archivo indicado.
+> Claude Code mediante suscripción, observador A. Lee solo `demo.log`. Describe cada acción visible y su salida en una ficha A. Separa los hechos de las hipótesis. No consultes fuentes internas ni otra evaluación.
 
 > Codex mediante suscripción, observador B. Usa solo `demo.log`. Escribe una ficha B con las entradas, los estados, el orden y los límites que muestra la demostración. Identifica qué falta observar. Trabaja de forma independiente de la ficha A.
 
-Contrasta las fichas con lo que aparece en la demostración. Conserva las discrepancias como preguntas. El guion incluye dos comportamientos visibles y un requisito propio para la entrada vacía. Comprueba que la lista de verificación muestra tres elementos pendientes y cero aprobados. [demo.yaml](exemplos/demo.yaml)
+Contrasta las fichas con lo que aparece en la demostración. Conserva las discrepancias como preguntas. El guion [demo.yaml](exemplos/demo.yaml) incluye dos comportamientos visibles y un requisito propio para la entrada vacía. Comprueba que la lista de verificación muestra tres elementos pendientes y cero aprobados.
 
 ## 3. Definir el plan original
 
@@ -776,7 +776,7 @@ Comprueba que hay cuatro criterios. La entrada contiene dos marcas de finalizaci
 
 ## 4. Seleccionar componentes y revisar las licencias
 
-El script localiza los candidatos mediante el mapa. Comprueba el texto, el alcance y la atribución de cada licencia. Lee el aviso en la revisión seleccionada. [mapa.yaml](exemplos/mapa.yaml)
+El script usa [mapa.yaml](exemplos/mapa.yaml) para localizar los candidatos. Comprueba el texto, el alcance y la atribución de cada licencia. Lee el aviso en la revisión seleccionada.
 
 ```bash
 cat exemplos/mapa.yaml
@@ -788,7 +788,7 @@ for nome in linha quadro; do
 done
 ```
 
-Comprueba que `linha` contiene 2 archivos y 1196 bytes, y que `quadro` contiene 3 archivos y 1397 bytes. La prueba candidata es `test_listagem.py`. La fila correspondiente a la lectura queda vacía en ambas columnas. Por eso la aplicación tiene su propio lector. Elige `resumo.py` para los totales y `listagem.py` para los nombres. [resumo.py](amostras/linha/resumo.py), [listagem.py](amostras/quadro/listagem.py)
+Comprueba que `linha` contiene 2 archivos y 1196 bytes, y que `quadro` contiene 3 archivos y 1397 bytes. La prueba candidata es `test_listagem.py`. La fila correspondiente a la lectura queda vacía en ambas columnas. Por eso la aplicación tiene su propio lector. Elige [resumo.py](amostras/linha/resumo.py) para los totales y [listagem.py](amostras/quadro/listagem.py) para los nombres.
 
 En las muestras, los avisos de licencia MIT tienen el mismo titular y el mismo texto que el kit. Conserva cada archivo `LICENSE` junto a su código. En otro proyecto, registra la revisión, la ruta, el titular, el texto aplicable, los avisos y los cambios. Examina también las dependencias y las excepciones de cada archivo. Suspende la selección si falta un permiso claro. Comprueba la compatibilidad en el texto de las licencias.
 
@@ -810,7 +810,7 @@ Comprueba que el resumen indica dos tareas pendientes y omite sus nombres. P1 pe
 
 ## 6. Integrar interfaces intercambiables y ensayar la demostración
 
-Conecta las funciones en el programa `relatorio`. El diccionario `FORMATOS` asocia nombres con las dos funciones locales. La expresión `formatar(*agregador(leitor(linhas)))` pasa el mismo par de valores a la función elegida. Para añadir un formato, escribe una función que cumpla ese contrato y regístrala en `FORMATOS`. [relatorio](relatorio)
+Conecta las funciones en [relatorio](relatorio). El diccionario `FORMATOS` asocia nombres con las dos funciones locales. La expresión `formatar(*agregador(leitor(linhas)))` pasa el mismo par de valores a la función elegida. Para añadir un formato, escribe una función que cumpla ese contrato y regístrala en `FORMATOS`.
 
 ```bash
 ./relatorio exemplos/tarefas.txt > "$D/totais.log"

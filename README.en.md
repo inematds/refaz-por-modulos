@@ -1,6 +1,6 @@
-# Rebuild by Module
+# Rebuild in Modules
 
-[![Rebuild by Module](guia/assets/banner-en.jpg)](https://inematds.github.io/refaz-por-modulos/guia/en/)
+[![Rebuild in Modules](guia/assets/banner-en.jpg)](https://inematds.github.io/refaz-por-modulos/guia/en/)
 
 [User guide](https://inematds.github.io/refaz-por-modulos/guia/en/) · [Português](README.md) · [English](README.en.md) · [Español](README.es.md)
 
@@ -43,7 +43,7 @@ Pass the YAML file and one or more local Git roots containing `.git`. The column
 
 - Use paths relative to the repository root and `/` as the separator. Patterns are case-sensitive. `*` matches part of a name, `?` matches one character, and `**` occupies an entire path segment and matches zero or more directories. Quote the patterns. Bracket expressions and paths containing `..` are invalid.
 - The script resolves `HEAD`, the current revision, and passes its ID to `git ls-tree -r -l -z`. It adds up the byte sizes of tracked files in that revision. It counts symbolic links by the size of their target text and skips submodules, local changes, and files outside the revision.
-- A dash indicates that no path matched. The names show where to look. Assess quality and verify functionality by inspecting the matched files.
+- A dash indicates that no path matched. The names show where to look. The matrix neither assesses quality nor proves functionality.
 - The search for names such as `LICENSE`, `COPYING`, and `NOTICE`, and directories named `licenses`, identifies documents for human review. The test inventory looks for names such as `test_*.py`, `*.spec.js`, and directories named `tests`. Both searches can miss files or include irrelevant candidates.
 - The comparison reads metadata only. It leaves repository modules unimported, tests unrun, and missing objects unfetched. The app uses its own source files from `amostras/`. The temporary copies are for inspection.
 

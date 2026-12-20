@@ -746,7 +746,7 @@ cat exemplos/demo.yaml
 cat "$D/checklist.log"
 ```
 
-> Claude Code via subscription, observer A — Read only demo.log. Describe each visible action and its output in record A. Separate facts from hypotheses. Use the demo as your sole source.
+> Claude Code via subscription, observer A — Read only demo.log. Describe each visible action and its output in record A. Separate facts from hypotheses. Don’t consult internal sources or any other assessment.
 
 > Codex via subscription, observer B — Use only demo.log. Write record B with the demonstrated inputs, states, order, and limits. Identify what still needs to be observed. Work independently of record A.
 
