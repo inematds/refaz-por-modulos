@@ -15,6 +15,13 @@ Trabalhe apenas com demonstrações e documentação públicas, requisitos próp
 
 Kit v1.0.0. Ambiente testado em Linux com Python 3.12.3, Git 2.43.0 e PyYAML 6.0.1. Em 20/12/2026, a execução local teve R$ 0 de cobrança por serviços. Nenhuma chamada de rede, API ou modelo. Tempo humano, equipamento, energia e assinaturas não foram medidos.
 
+Parta de uma pasta de trabalho vazia. Baixe o kit e entre na cópia.
+
+```bash
+git clone https://github.com/inematds/refaz-por-modulos.git
+cd refaz-por-modulos
+```
+
 Comece na raiz da cópia local do kit. Use o mesmo terminal Bash até o fim. O comando cria uma pasta vazia e transfere só os arquivos necessários. Os prompts são opcionais para Claude Code ou Codex por assinatura. O percurso local dispensa agentes adicionais. Não envie dados privados.
 
 ```bash
@@ -59,6 +66,19 @@ Confira as versões antes de prosseguir. A primeira pasta contém o kit. A segun
     ├── registro.yaml          evidências da rodada correta
     └── falha.yaml             rodada com formato trocado de propósito
 ```
+
+### Como montar os arquivos a partir do contrato
+
+| Peça | O que escrever | Código e prova |
+|---|---|---|
+| Leitura e agregação | Converta cada linha em um par com estado e nome. Conte todas as tarefas e preserve a ordem das pendências. | [relatorio](relatorio), funções `ler_tarefas`, `contar` e `gerar` |
+| Formatos | Receba o total e a lista de pendências. Retorne uma linha de totais ou um quadro de nomes. | [resumo.py](amostras/linha/resumo.py) e [listagem.py](amostras/quadro/listagem.py). Cada arquivo tem a implementação completa. |
+| Acesso local | Valide o YAML e leia metadados Git sem chamar código dos projetos. | [kit.py](kit.py), funções `ler` e `git` |
+| Matriz | Fixe o commit, liste os arquivos e aplique os padrões por módulo. Mostre os caminhos para inspeção antes de selecionar a peça. | [comparar-repos](comparar-repos), funções `snapshot` e `main` |
+| Ensaio | Indexe o roteiro e as observações pelo identificador. Conte falhas e pendências separadamente. | [ensaio-demo](ensaio-demo), funções `indexar` e `main` |
+| Verificação | Exercite as duas saídas, entradas inválidas, alterações locais e registros OK, parciais e com falha. | [test_kit.py](test_kit.py), `python3 -m unittest -v` |
+
+Para reimplementar em uma árvore vazia, escreva um arquivo de cada vez na ordem da tabela, copie o contrato do exemplo e rode os testes descritos no passo 6. O clone acima fornece o conteúdo integral e as amostras MIT para conferência.
 
 ## 1. Monitorar alternativas abertas
 

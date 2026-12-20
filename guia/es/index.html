@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rehaz por módulos — Tu app con piezas intercambiables</title>
+<meta name="description" content="¿Viste una idea que te serviría en tu día a día? Aprende a crear tu app con la IA y a cambiar la entrada o la salida sin rehacer el resumen.">
+<meta property="og:title" content="Rehaz por módulos · Tu app con piezas intercambiables">
+<meta property="og:description" content="Aprende a cambiar el formato del informe usando la misma lista. Gratis en inema.club.">
+<meta property="og:image" content="https://inematds.github.io/refaz-por-modulos/guia/assets/banner-es.jpg">
+<link rel="alternate" hreflang="pt-BR" href="https://inematds.github.io/refaz-por-modulos/guia/">
+<link rel="alternate" hreflang="en" href="https://inematds.github.io/refaz-por-modulos/guia/en/">
+<link rel="alternate" hreflang="es" href="https://inematds.github.io/refaz-por-modulos/guia/es/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0c10; --bg2:#14141b; --card:#16161e; --line:#272730; --dash:#4b4b5a;
+    --txt:#e9e9ee; --mut:#9a9aa6;
+    --fill:#FACC15; --tinta:#1a1206; --amb-t:#FACC15; --amb:#FACC15;
+    --link:#FACC15; --foco:#FACC15; --dica:#16161e; --dica-b:#FACC15;
+    --sky:#38bdf8; --pro:#cbd5e1; --azul:#3B9EFF;
+    --bad:#F0918A; --badbg:#2a1214; --ok:#7CE0C6;
+    color-scheme:dark;
+  }
+  body.light{
+    --bg:#f6f7f9; --bg2:#eceef2; --card:#ffffff; --line:#e1e3ea; --dash:#b4b7c4;
+    --txt:#1a1a22; --mut:#5b5b68;
+    --amb-t:#1a1a22; --amb:#a16207; --link:#854d0e; --foco:#1a1a22;
+    --dica:#FEF9C3; --dica-b:#EAB308;
+    --sky:#0369a1; --pro:#b45309; --azul:#0b63c4;
+    --bad:#A83426; --badbg:#fdecea; --ok:#0E6B55;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  body{margin:0;background:var(--bg);color:var(--txt);font:400 17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.12;letter-spacing:-.02em}
+  p{margin:0}
+  a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  body.light a{text-decoration-color:#FACC15;text-decoration-thickness:3px}
+  :focus-visible{outline:2px solid var(--foco);outline-offset:3px;border-radius:4px}
+  svg{flex:none}
+  code,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .col{max-width:760px}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* barra do topo */
+  .topo{border-bottom:1px solid var(--line)}
+  .topo .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+  .topo a{text-decoration:none;font:600 .875rem Sora,sans-serif}
+  .marca{display:inline-flex;align-items:center;gap:7px}
+  .marca .logo{color:var(--amb-t)}
+  .marca .inema{color:var(--sky)} .marca .pro{color:var(--pro)} .marca .sep{color:var(--mut);opacity:.6}
+  .menu{display:flex;gap:4px 18px;flex-wrap:wrap}
+  .menu a{color:var(--mut)} .menu a:hover{color:var(--txt)}
+  .lang{display:inline-flex;gap:2px}
+  .lang a{color:var(--mut);padding:.35em .55em;border-radius:6px}
+  .lang a.on{color:var(--txt);background:var(--bg2)}
+
+  /* TOPO */
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"top f2" "bot f1";column-gap:44px;row-gap:26px;align-items:start;padding-top:40px;padding-bottom:56px}
+  .h-top{grid-area:top}.h-bot{grid-area:bot;align-self:start}
+  .marcao{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-bottom:16px}
+  .marcao .nm{font:800 clamp(2rem,4.4vw,2.9rem)/1 Sora,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:var(--azul)}
+  .marcao .esp{font:800 clamp(.95rem,1.7vw,1.15rem)/1.25 Sora,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--amb-t)}
+  body.light .marcao .esp{background:linear-gradient(transparent 55%,#FACC15 55%);padding:0 .2em}
+  .manchete{display:block;font-size:clamp(1.7rem,3.6vw,2.5rem);font-weight:800;line-height:1.08;letter-spacing:-.03em}
+  .manchete .l{display:block;text-wrap:balance}
+  .manchete em{font-style:normal;color:var(--amb-t)}
+  body.light .manchete em{background:linear-gradient(transparent 62%,#FACC15 62%)}
+  .lead{font-size:clamp(1.05rem,1.45vw,1.18rem);line-height:1.55;margin-top:18px;max-width:34em}
+  .cta{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:50px;padding:.7em 1.3em;border-radius:10px;border:1px solid var(--fill);background:var(--fill);color:var(--tinta);font:800 1rem Sora,sans-serif;text-decoration:none;cursor:pointer}
+  body.light a.btn{text-decoration:none}
+  .btn svg{width:18px;height:18px}
+  .btn.ghost{background:transparent;color:var(--txt);border-color:var(--line);font-weight:600}
+  .btn:hover{filter:brightness(1.07)} .btn.ghost:hover{border-color:var(--mut);filter:none}
+  .fatos{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px;font-size:.97rem}
+  .fatos li{display:flex;gap:10px;align-items:flex-start}
+  .fatos svg{width:18px;height:18px;margin-top:.22em}
+  .hero .f1,.hero .f2{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35);align-self:start}
+  .hero .f2{grid-area:f2}.hero .f1{grid-area:f1}
+  .hero .f1 img,.hero .f2 img{display:block;width:100%;height:auto}
+  .hero .f1 img{aspect-ratio:16/9;object-fit:cover}
+
+  /* seções */
+  section{padding:68px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.6rem,3.5vw,2.3rem);font-weight:800;text-wrap:balance}
+  .sub{color:var(--mut);margin-top:12px;max-width:40em}
+  .kicker{font:800 clamp(1.35rem,2.6vw,1.75rem)/1.1 Sora,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--amb-t);margin-bottom:14px;padding-bottom:12px;border-bottom:3px solid var(--fill);display:inline-block}
+  .frase{font-size:clamp(1.1rem,1.6vw,1.25rem);line-height:1.6}
+  .tres-j{margin:16px 0;padding-left:1.2em;display:grid;gap:8px;font-size:1.05rem}
+  .tres-j b{color:var(--amb-t)}
+  .mut{color:var(--mut);font-size:.97rem}
+  .analogia{margin-top:22px;background:var(--dica);border:1px solid var(--line);border-left:4px solid var(--dica-b);border-radius:10px;padding:14px 18px;max-width:52em}
+  .analogia b{font-family:Sora,sans-serif;font-weight:600}
+  .largo{margin:28px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+  .largo img{display:block;width:100%;height:auto}
+  .largo.topo-sec{margin:0}
+  .risco{border:0;border-top:1px solid var(--line);margin:44px 0 40px}
+
+  /* o que é: as duas letras */
+  .gemeas{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px;max-width:640px}
+  .gemea{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+  .gemea.f{border-color:var(--bad);background:var(--badbg)}
+  .gemea .letra{font:700 4.2rem/1.1 "JetBrains Mono",monospace}
+  .gemea .cod{font:700 1rem "JetBrains Mono",monospace;margin-top:6px}
+  .gemea .rot{font:600 .78rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:6px}
+  .gemea.f .rot{color:var(--bad)}
+  .exemplo{display:inline-block;font:700 .72rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:var(--fill);color:var(--tinta);border-radius:999px;padding:.25em .7em;margin-left:.4em;vertical-align:middle}
+
+  /* públicos */
+  .publicos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+  .pub{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .quem-img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block}
+  .pub h3{font-size:1.15rem;font-weight:800;margin:16px 18px 8px}
+  .pub p{margin:0 18px;color:var(--mut);font-size:.97rem}
+  .pub .usa{margin:auto 18px 18px;padding-top:12px;color:var(--txt);font-size:.9rem}
+  .pub .usa b{color:var(--amb-t)}
+
+  /* passos */
+  .passos{margin-top:34px;display:grid;gap:16px;max-width:860px}
+  .passo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+  .passo header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .n{flex:none;width:46px;height:46px;border-radius:12px;background:var(--fill);color:var(--tinta);font:800 1.4rem/46px Sora,sans-serif;text-align:center}
+  .passo h3{font-size:clamp(1.2rem,2.2vw,1.45rem);font-weight:800}
+  .quem{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+  .tag{display:inline-block;justify-self:start;margin-top:.15em;font:600 .75rem/1 Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:.5em .65em;border-radius:6px;border:1px solid var(--dash);color:var(--txt);white-space:nowrap}
+  .tag.prog{background:var(--fill);border-color:var(--fill);color:var(--tinta)}
+  .tag.ia{background:var(--txt);border-color:var(--txt);color:var(--bg)}
+  .porque{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:.97rem}
+  .porque span{font:600 .75rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--txt);margin-right:.6em}
+
+  /* as 3 respostas: faixa com animação à esquerda */
+  .jeitos-l{display:grid;gap:40px;margin-top:32px}
+  .jeito-l{display:grid;grid-template-columns:400px minmax(0,1fr);gap:32px;align-items:start;padding-bottom:40px;border-bottom:1px solid var(--line)}
+  .jl-txt{display:flex;flex-direction:column;gap:12px}
+  .jl-txt .num{font:600 .8rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .jl-txt h3{font-size:1.5rem;font-weight:800}
+  .jl-txt .bom{font-weight:600}
+  .jl-txt .analogia{margin-top:4px}
+  .chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .chips li{font:600 .78rem Inter,sans-serif;padding:.35em .6em;border-radius:6px;border:1px solid var(--dash)}
+  .scan{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px 14px 16px}
+  .scan .ctl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font:600 .78rem Sora,sans-serif;color:var(--mut)}
+  .scan .ctl button{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:.25em .7em;font:600 .78rem Sora,sans-serif;cursor:pointer}
+  .scan .lbl{font:600 .72rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:10px 0 6px}
+  .letras{display:flex;flex-wrap:wrap;gap:3px}
+  .lt{position:relative;display:flex;flex-direction:column;align-items:center;min-width:26px}
+  .lt .c{display:block;width:100%;text-align:center;font:700 1.35rem/1.6 "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:6px;background:var(--card);transition:background .25s,border-color .25s,color .25s}
+  .lt .r{font:600 .62rem/1.2 Sora,sans-serif;color:var(--bad);margin-top:4px;min-height:1.6em;text-align:center;opacity:0;transition:opacity .25s;white-space:nowrap}
+  .lt.cur .c{border-color:var(--amb)}
+  .lt.ok .c{color:var(--txt)}
+  .lt.imp .c{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .lt.imp .r{opacity:1}
+  .lt.esp .c{border-color:var(--amb);border-style:dashed}
+  .lt.esp .r{opacity:1;color:var(--mut)}
+  .verdade{font:700 1.05rem "JetBrains Mono",monospace;min-height:1.6em;overflow-wrap:anywhere;opacity:0;transition:opacity .3s}
+  .veredito{margin-top:12px;border-radius:10px;padding:10px 12px;font:700 .95rem Sora,sans-serif;opacity:0;transition:opacity .3s;border:1px solid var(--line)}
+  .veredito.s{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .veredito.a{border-color:var(--amb);border-style:dashed}
+  .veredito.k{border-color:var(--ok);color:var(--ok)}
+  .scan.fim .verdade,.scan.fim .veredito{opacity:1}
+  .tabela-wrap{overflow-x:auto;margin-top:48px;border:1px solid var(--line);border-radius:14px}
+  .tabela{border-collapse:collapse;width:100%;min-width:620px;font-size:.95rem}
+  .tabela th,.tabela td{padding:12px 14px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+  .tabela thead th{border-top:none;font:800 .95rem Sora,sans-serif;background:var(--bg2)}
+  .tabela tbody th{font-weight:600;white-space:nowrap}
+
+  /* questões */
+  .questao{margin-top:36px;padding-top:28px;border-top:1px dashed var(--line)}
+  .questao:first-of-type{border-top:none;padding-top:0}
+  .q-tit{display:flex;align-items:center;gap:14px;font-size:clamp(1.3rem,2.6vw,1.7rem);font-weight:800}
+  .q-tit span{flex:none;width:42px;height:42px;border-radius:12px;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.2rem}
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+  .bloco{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}
+  .bloco h3{font-size:1.15rem;font-weight:800;margin-bottom:8px}
+  .bloco p + p{margin-top:12px}
+  .medido{border-left:3px solid var(--fill);padding-left:12px;font-weight:500}
+  .msgs{display:grid;gap:10px;margin-top:6px}
+  .msg{background:#1f2c33;color:#e9edef;border-radius:14px 14px 14px 4px;padding:12px 14px;font-size:.97rem;max-width:30em}
+  .msg u{color:#53bdeb;text-decoration:underline}
+  .lista{list-style:none;margin:0;padding:0}
+  .lista li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+  .lista li:first-child{border-top:none}
+  .lista svg{width:18px;height:18px;margin-top:.28em;color:var(--mut)}
+  .lista.sim svg{color:var(--txt)}
+  .lista strong{font-weight:600;display:block}
+  .lista span{color:var(--mut);font-size:.97rem}
+
+  /* começar */
+  .tres{list-style:none;counter-reset:c;margin:28px 0 0;padding:0;display:grid;gap:12px}
+  .tres li{counter-increment:c;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;align-items:start}
+  .tres li::before{content:counter(c);width:34px;height:34px;border-radius:10px;border:1px solid var(--dash);font:800 1rem/32px Sora,sans-serif;text-align:center}
+  .tres p{padding-top:.2em}
+  .pedido{margin-top:26px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+  .pedido-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
+  .pedido-barra p{font-size:.95rem;color:var(--mut)}
+  .pedido-barra .btn{min-height:44px;padding:.5em 1.05em}
+  .pedido pre{margin:0;padding:18px;font:400 .9rem/1.65 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--txt)}
+  .cartoes3{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px}
+  .cartoes3 h3{font-size:1.05rem;margin-bottom:6px}
+
+  /* vídeos */
+  .video16{margin-top:26px;position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;max-width:860px}
+  .video16 iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .videos{display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:16px;margin-top:26px}
+  .short{margin:0}
+  .short a{position:relative;display:block;aspect-ratio:9/16;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg2)}
+  .short img{width:100%;height:100%;object-fit:cover;display:block}
+  .short .play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.4rem}
+  .short figcaption{margin-top:10px;font:600 .95rem Sora,sans-serif}
+
+  /* medido */
+  .numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+  .numero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .numero b{font:800 2.1rem/1 Sora,sans-serif;color:var(--amb-t)}
+  .numero span{color:var(--mut);font-size:.93rem}
+
+  /* perguntas */
+  .faq{margin-top:26px;border-top:1px solid var(--line)}
+  .faq details{border-bottom:1px solid var(--line)}
+  .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 2px;font:600 1.05rem/1.35 Sora,sans-serif}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";flex:none;font:400 1.5rem/1 Inter,sans-serif;color:var(--mut)}
+  .faq details[open] summary::after{content:"\2212"}
+  .faq details p{padding:0 2px 18px;color:var(--mut);max-width:42em}
+
+  .fecho{text-align:center}
+  .fecho h2{max-width:20em;margin:0 auto}
+  .fecho p{margin:16px auto 0;max-width:30em;font-size:1.1rem}
+  .fecho .cta{justify-content:center;margin-top:22px}
+  .tresv{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin-top:20px;font-size:.95rem}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mut);font-size:.9rem}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+  footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+  footer a{color:var(--mut)}
+  footer a.inema{color:var(--sky)}
+  .tema{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:10px;min-height:40px;padding:.4em .9em;font:600 .875rem Sora,sans-serif;cursor:pointer}
+
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;grid-template-areas:"top" "bot" "f2" "f1";gap:28px;padding-top:34px;padding-bottom:48px}
+    .publicos{grid-template-columns:1fr}
+    .jeito-l{grid-template-columns:1fr}
+    .duas{grid-template-columns:1fr}
+    .numeros{grid-template-columns:1fr 1fr}
+    .menu{display:none}
+    section{padding:52px 0}
+  }
+  @media (max-width:480px){
+    .wrap{padding:0 16px}
+    .manchete{font-size:clamp(1.6rem,6.4vw,2.2rem)}
+    .cta .btn{flex:1 1 auto}
+    .passo,.bloco{padding:18px}
+    .quem{grid-template-columns:1fr;gap:7px}
+    .n{width:40px;height:40px;line-height:40px;font-size:1.2rem}
+    .videos{grid-template-columns:1fr 1fr;gap:12px}
+    .numeros{grid-template-columns:1fr}
+    .pedido-barra .btn{width:100%}
+    .gemea .letra{font-size:3.2rem}
+    .lt{min-width:22px}
+    .lt .c{font-size:1.1rem}
+  }
+  @media (max-width:640px){
+    .tabela-wrap{position:relative;background:linear-gradient(to left,rgba(250,204,21,.18),transparent 28px) right/28px 100% no-repeat}
+    .tabela-wrap::before{content:"\2194";position:sticky;left:0;display:block;text-align:right;padding:6px 10px 0;color:var(--amb-t);font:700 1rem Sora,sans-serif}
+  }
+
+  /* cenas (novo-guia.py): base comum; o desenho de cada cena vem do <style> do corpo */
+  .scan [data-at]{opacity:.16;transition:opacity .3s,transform .3s,background .3s,border-color .3s}
+  .scan [data-at].on{opacity:1}
+  .scan .ctl>span{min-width:0}.scan .ctl button{flex:none;min-height:32px}
+  .q-img{margin:0;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+  .q-img img{display:block;width:100%;height:100%;object-fit:cover}
+  .cta .btn{text-align:center}.tresv span{color:var(--mut)}.fonte{font-size:.93rem}
+
+.scan .rota,.scan .troca,.scan .encaixe,.scan .ficha{margin:1rem;line-height:1.55;overflow-wrap:anywhere}
+.scan .rota,.scan .troca,.scan .encaixe{text-align:center}
+.scan .rota>div,.scan .troca>div,.scan .encaixe,.scan .ficha{padding:.8rem;border:1px solid currentColor;border-radius:12px}
+.scan .rota>div:nth-child(2){border:0}
+.scan .rota>div:not(.on){transform:translateY(-.55rem)}
+.scan .troca{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.5rem}
+.scan .troca>div:last-child:not(.on){transform:translateX(.6rem)}
+.scan .encaixe{border-style:dashed}
+.scan .ficha>div{padding:.7rem;border-left:4px solid #FACC15}
+.scan .ficha>div:not(.on){transform:scaleY(.5);transform-origin:top}
+.scan .ficha p.cur{font-weight:700}
+@media(max-width:520px){.scan .troca{grid-template-columns:1fr}.scan .troca strong{transform:rotate(90deg)}}
+@media(prefers-reduced-motion:reduce){.scan [data-at]{transition:none!important;transform:none!important}}
+</style>
+</head>
+<body>
+<div class="topo"><div class="wrap">
+  <span class="marca">
+    <a class="logo" href="#top">🧩 Rehaz por módulos</a>
+    <span class="sep" aria-hidden="true">|</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <span class="sep" aria-hidden="true">-</span>
+    <a class="pro" href="https://inema.pro" target="_blank" rel="noopener">PRO</a>
+  </span>
+  <nav class="menu" aria-label="Secciones"><a href="#jeitos">3 perspectivas</a><a href="#importantes">Preguntas</a><a href="#comecar">En la práctica</a><a href="#prova">Ejemplo</a></nav>
+  <span class="lang" aria-label="Idioma"><a href="../">PT</a><a href="../en/">EN</a><a class="on" aria-current="true" href="./">ES</a></span>
+</div></div>
+
+<header class="hero" id="top"><div class="wrap">
+<div class="h-top">
+<h1>
+<span class="marcao"><span class="nm">Rehaz por módulos</span> <span class="esp">Tu app con piezas intercambiables</span></span><span class="vh">: </span>
+<span class="manchete"><span class="l">Creas tu app.</span> <span class="l">Tu rutina cambia.</span> <span class="l">Cambias solo una pieza.</span></span>
+</h1>
+<p class="lead">Viste una app nueva y quieres armar tu propia versión. Con el método Rehaz por módulos, divides el trabajo en piezas. En el ejemplo del kit, la misma lista de tareas genera un resumen con totales o un tablero con los nombres de las tareas pendientes.</p>
+</div>
+<figure class="f2"><img alt="Rehaz por módulos • Tu app con piezas intercambiables" height="788" src="../assets/banner-es.jpg" width="1400"/></figure>
+<div class="h-bot">
+<div class="cta">
+<a class="btn" href="#comecar">Copiar la instrucción y empezar</a>
+<a class="btn ghost" href="#jeitos">Ver el cambio en el ejemplo</a>
+</div>
+<ul class="fatos">
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>La guía y el kit son gratis.</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Puedes planear en papel y armar tu app con la IA en tu computadora.</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>El ejemplo del kit funciona en tu computadora con una lista de cuatro tareas.</span></li>
+</ul>
+</div>
+<figure class="f1"><img alt="Computadora portátil rodeada de piezas translúcidas que encajan entre sí" height="733" src="../assets/hero.png" width="1100"/></figure>
+</div></header>
+
+<main>
+
+<section id="resumo"><div class="wrap"><div class="col">
+<p class="kicker">En una frase</p>
+<p class="frase"><strong>Quieres cambiar una parte de tu app sin tener que reconstruir el resto.</strong> Puedes seguir el proceso de tres maneras.</p>
+<ul class="tres-j">
+<li>La ruta te muestra por dónde empezar.</li>
+<li>El playbook reúne instrucciones para guiar a la IA.</li>
+<li>El kit te ayuda a comparar piezas y a ensayar la demostración.</li>
+</ul>
+<p class="mut">Para comparar proyectos, necesitas tener copias en tu computadora.</p>
+<h2 style="margin-top:44px">¿Qué es un módulo?</h2>
+<p class="sub">Es una pieza de la app que cumple una función específica. La pieza de entrada lee la lista e indica el nombre de cada tarea y si está hecha o pendiente. Si la hoja de cálculo proporciona esos mismos datos, la pieza que prepara el resumen puede seguir igual.</p>
+
+<p class="analogia"><b>Como en el día a día.</b> Piensa en una lámpara con un foco de rosca. Para cambiar la luz, elige otro foco con la misma rosca. Como encaja, puedes seguir usando la misma lámpara.</p>
+</div></div></section>
+
+<section id="quem"><div class="wrap">
+<p class="kicker">Para quién</p>
+<h2>Es para ti si…</h2>
+<div class="publicos">
+<article class="pub"><img alt="Computadora portátil con una lupa en la pantalla" class="quem-img" height="507" loading="lazy" src="../assets/quem-leigo.jpg" width="760"/>
+<h3>Se te ocurrió una idea al ver una app</h3>
+<p>Ya le pides ayuda a la IA, pero todavía te cuesta explicar qué quieres crear. Empieza con tu propia lista y escribe el resumen que te gustaría leer.</p>
+<p class="usa">Sigue la ruta para explicar tu idea.</p></article>
+<article class="pub"><img alt="Dos piezas azules que encajan" class="quem-img" height="507" loading="lazy" src="../assets/quem-familia.jpg" width="760"/>
+<h3>Compartes las tareas de la casa</h3>
+<p>Quien hace las compras quiere una lista corta en el celular. Quien organiza la casa prefiere una hoja en el refrigerador. Quieres tener las mismas tareas pendientes en los dos lugares.</p>
+<p class="usa">Usa la guía paso a paso para pedir otro formato.</p></article>
+<article class="pub"><img alt="Claqueta y lista de verificación" class="quem-img" height="507" loading="lazy" src="../assets/quem-dev.jpg" width="760"/>
+<h3>Ya creas apps con IA</h3>
+<p>Encontraste proyectos de código abierto que leen listas. Ahora necesitas saber cuál entiende las columnas de tu hoja de cálculo y bajo qué condiciones puedes usar el código.</p>
+<p class="usa">Usa el kit para comparar las opciones.</p></article>
+</div>
+</div></section>
+
+<section id="passos"><div class="wrap">
+<figure class="largo topo-sec"><img alt="Busca, observa, planifica, compara, prioriza y ensaya" height="788" loading="lazy" src="../assets/banner-grade-es.jpg" width="1400"/></figure>
+<hr class="risco"/>
+<p class="kicker">Cómo funciona</p>
+<h2>De la idea al ensayo en seis pasos</h2>
+<p class="sub">Sigue la creación de una app que responde a la pregunta “¿Qué falta hacer en casa?”. Tú pones la regla y la IA ayuda a armar las piezas.</p>
+<div class="passos">
+<article class="passo">
+<header><span class="n">1</span><h3>Busca proyectos de código abierto</h3></header>
+<div class="quem"><span class="tag">Tú</span><p>Elige proyectos de código abierto que resuelvan una parte del problema, como leer una hoja de cálculo. Si aún no hay una opción con una licencia adecuada, espera o planea crear tu propia pieza.</p></div>
+<p class="porque"><span>Por qué</span> Puedes aprovechar una buena idea para leer la hoja de cálculo aunque el proyecto tenga otro propósito.</p>
+</article>
+<article class="passo">
+<header><span class="n">2</span><h3>Observa qué aparece en la demostración</h3></header>
+<div class="quem"><span class="tag">Tú</span><p>Describe qué te llamó la atención de lo que se muestra en público. En nuestro ejemplo, marcas una tarea como hecha y desaparece del resumen.</p></div><div class="quem"><span class="tag ia">La IA</span><p>Pídeles a distintas IA que describan qué datos entran y qué aparece en la pantalla. Compara las respuestas y distingue lo que se ve de lo que imaginaron.</p></div>
+<p class="porque"><span>Por qué</span> Lo mismo que ves en pantalla puede tener varias explicaciones. Solo necesitas definir qué debe hacer tu app.</p>
+</article>
+<article class="passo">
+<header><span class="n">3</span><h3>Planifica cómo encajan las piezas</h3></header>
+<div class="quem"><span class="tag">Tú</span><p>Escribe un ejemplo sencillo. Ya regaste el huerto y todavía tienes que comprar pan. El resumen debe mostrar solo “Comprar pan”.</p></div><div class="quem"><span class="tag ia">La IA</span><p>La IA muestra cómo pasan los datos de la lista al resumen. Pídele que explique qué recibe y qué entrega cada pieza usando los nombres de las tareas de tu ejemplo.</p></div>
+<p class="porque"><span>Por qué</span> Si la pieza de entrada solo entrega los nombres, el resumen no podrá distinguir qué tareas ya están hechas.</p>
+</article>
+<article class="passo">
+<header><span class="n">4</span><h3>Compara las opciones pieza por pieza</h3></header>
+<div class="quem"><span class="tag prog">El programa</span><p>El kit lee las versiones de los proyectos guardadas en la computadora y arma una tabla llamada matriz. La matriz cruza cada pieza con cada proyecto e indica qué archivos sirven de evidencia. También muestra la licencia, las pruebas y el tamaño del proyecto.</p></div><div class="quem"><span class="tag">Tú</span><p>Pídele a la IA que justifique cada sugerencia con los archivos que indica la tabla. Revisa la licencia y los créditos que exige antes de elegir.</p></div>
+<p class="porque"><span>Por qué</span> Un archivo llamado “hoja de cálculo” da una pista. Revisa si también lee la columna que indica el estado de la tarea.</p>
+</article>
+<article class="passo">
+<header><span class="n">5</span><h3>Prioriza lo que pide quien usará la app</h3></header>
+<div class="quem"><span class="tag">Tú</span><p>Muéstrale un borrador a la persona con la que compartes las tareas. Pregúntale por dónde recibe la lista y dónde le sería más fácil consultar las tareas pendientes.</p></div><div class="quem"><span class="tag ia">La IA</span><p>Si te dice “recibo la hoja de cálculo cada semana”, pídele a la IA que primero prepare la entrada para la hoja de cálculo. Deja el resumen en pantalla mientras compruebas el cambio.</p></div>
+<p class="porque"><span>Por qué</span> Si cambias una pieza a la vez, es más fácil descubrir dónde se perdió una tarea.</p>
+</article>
+<article class="passo">
+<header><span class="n">6</span><h3>Ensaya antes de grabar</h3></header>
+<div class="quem"><span class="tag prog">El programa</span><p>El kit convierte el guion de la demostración en una lista de acciones que puedes verificar. Incluye el cambio de entrada y el resumen que esperas ver.</p></div><div class="quem"><span class="tag">Tú</span><p>Sigue la lista o pídele a un agente que haga el ensayo. Un agente es una IA que realiza acciones en la computadora. Anota qué apareció en cada paso. Si algo falla, apunta dónde se detuvo el ensayo y repítelo después de corregirlo.</p></div>
+<p class="porque"><span>Por qué</span> Antes de empezar a grabar, puedes comparar lo que querías mostrar con lo que apareció en pantalla.</p>
+</article>
+</div>
+</div></section>
+
+<section id="jeitos"><div class="wrap">
+<p class="kicker">Las 3 perspectivas</p>
+<h2>¿Qué cambia cuando reemplazas una pieza?</h2>
+<p class="sub">Sigue la tarea “Comprar pan” en las escenas. Verás cómo se planeó la app y qué debes revisar en la prueba. Los datos son de ejemplo.</p>
+<div class="jeitos-l">
+<article class="jeito-l">
+<div class="scan" data-cena="3" data-ms="1250"><div class="ctl"><span>De la lista al resumen</span><button data-btn="" type="button">Pausar</button></div><div class="rota"><div data-at="1"><b>Lista de la casa</b><br/>☑ Regar el huerto<br/>☐ Comprar pan</div><div data-at="2">↓ Guardar solo las tareas pendientes</div><div data-at="3"><b>Por hacer</b><br/>Comprar pan</div></div></div>
+<div class="jl-txt">
+<p class="num">Perspectiva 1</p>
+<h3>Ruta (plan de trabajo)</h3>
+<p class="bom">Decide qué regla debe seguir aplicándose.</p>
+<p>Empieza por el final. Al salir rumbo a la panadería, quieres leer “Comprar pan”. Vuelve a la lista y fíjate por qué quedó fuera el riego del huerto. La casilla marcada indica que la tarea ya está hecha y queda fuera del resumen. Escribe esa regla antes de pensar en cómo se verá la pantalla.</p>
+<p class="analogia">Es como tachar lo que ya está en el carrito y hacer otra lista solo con lo que falta comprar.</p>
+<ul class="chips"><li>Lista de la casa</li><li>Solo tareas pendientes</li><li>Resumen en pantalla</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="scan" data-cena="3" data-ms="1250"><div class="ctl"><span>Cambio de entrada</span><button data-btn="" type="button">Pausar</button></div><div class="troca"><div data-at="1">Texto pegado<br/><b>☐ Comprar pan</b></div><strong aria-hidden="true">→</strong><div data-at="2">Hoja de cálculo<br/><b>Comprar pan | Pendiente</b></div></div><div class="encaixe" data-at="3">Ambos formatos dan el mismo resultado<br/><b>Comprar pan · pendiente</b></div></div>
+<div class="jl-txt">
+<p class="num">Perspectiva 2</p>
+<h3>Guía de montaje</h3>
+<p class="bom">Dile a la IA qué puede cambiar y qué debe conservar.</p>
+<p>La guía de montaje incluye pasos e instrucciones listas para usar. Para cambiar la entrada, explica que una casilla vacía en el texto equivale a “Pendiente” en la hoja de cálculo. Pídele a la IA que muestre cómo pasa la tarea al resumen desde cada formato. Si el estado está en blanco, pídele que avise que hay una duda.</p>
+<p class="analogia">Es como recibir un pedido por teléfono o por escrito. En ambos casos, a la cocina le llega la misma ficha con el pedido.</p>
+<ul class="chips"><li>Texto u hoja de cálculo</li><li>Mismo significado</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="scan" data-cena="3" data-ms="1250"><div class="ctl"><span>Prueba de la salida</span><button data-btn="" type="button">Pausar</button></div><div class="ficha"><b>Antes de grabar</b><p data-at="1">□ Abrir el resumen en pantalla</p><p data-at="2">□ Elegir la versión para imprimir</p><div data-at="3"><b>Qué debería salir en papel</b><br/>Comprar pan<hr/>Qué salió __________</div></div></div>
+<div class="jl-txt">
+<p class="num">Perspectiva 3</p>
+<h3>Kit para comparar y probar</h3>
+<p class="bom">Comprueba que la nueva salida conserva el contenido.</p>
+<p>Usa la tabla del kit para buscar piezas que preparen una página para imprimir. Una vez configurada esa salida, pruébala con la misma lista. Junto al resultado esperado, anota lo que salió en papel. Si vuelve a aparecer la tarea de regar el huerto, revisa si se envió a imprimir el resumen o la lista completa.</p>
+<p class="analogia">Es como revisar la prueba de una invitación. Lees lo que salió impreso antes de encargar las copias.</p>
+<ul class="chips"><li>Salida para imprimir</li><li>Registro de la prueba</li></ul>
+</div>
+</article>
+</div>
+<p class="mut">Si la tabla no cabe en la pantalla, desliza hacia un lado.</p>
+<div class="tabela-wrap" tabindex="0">
+<table class="tabela">
+<thead><tr><th>Decisión</th><th>Ruta</th><th>Guía de montaje</th><th>Kit</th></tr></thead>
+<tbody>
+<tr><th>Cuándo usar</th><td>Al definir qué hace la app</td><td>Al pedirle a la IA que arme la app</td><td>Al comparar y probar piezas</td></tr>
+<tr><th>Pregunta</th><td>¿Qué quiero ver en el resumen?</td><td>¿Qué resultado debe dar la pieza nueva?</td><td>¿Qué encontré en los archivos y en la pantalla?</td></tr>
+<tr><th>Qué guardar</th><td>La lista y el resumen que quieres obtener</td><td>La instrucción con la regla para cambiar la pieza</td><td>La tabla y las notas de la prueba</td></tr>
+</tbody>
+</table>
+</div>
+</div></section>
+
+<section id="importantes"><div class="wrap">
+<p class="kicker">Preguntas importantes</p>
+<h2>Dos decisiones antes de crear tu app</h2>
+<div class="questao">
+<h3 class="q-tit"><span>1</span> ¿Qué puedo aprovechar de otra app?</h3>
+<p class="sub">Describe con tus propias palabras lo que viste en público. Elige tu propio nombre y crea tus propios textos y pantallas. Deja fuera el código cerrado y cualquier detalle interno que desconozcas.</p>
+<div class="duas">
+<div class="bloco">
+<img class="quem-img" loading="lazy" alt="" src="../assets/quem-dev.jpg"/>
+<h3>Cuándo usar un componente abierto</h3>
+<p>Lee la licencia de la versión que quieres usar. Verifica que permita usar el componente en tu proyecto y conserva los avisos y créditos que exige. Si tienes dudas sobre el permiso, deja fuera el componente.</p>
+<p class="medido">Pídele a la IA que te muestre la parte de la licencia en la que se basó para hacer la sugerencia.</p>
+</div>
+<div class="bloco">
+<h3>Cómo explicarle la idea a la IA</h3>
+<p class="mut">Prueba con instrucciones como estas.</p>
+<div class="msgs">
+<p class="msg">“Quiero ver solo las tareas pendientes de la casa. Diseña una pantalla propia para eso.”</p>
+<p class="msg">“Muéstrame cómo leer la hoja de cálculo sin cambiar cómo se calcula el resumen.”</p>
+</div>
+</div>
+</div>
+<p class="analogia"><b>Como en el día a día.</b> Pruebas un plato y decides preparar tu propia receta en casa. Sabes qué sabor buscas, aunque no sepas cómo lo preparan en el restaurante.</p>
+</div>
+<div class="questao">
+<h3 class="q-tit"><span>2</span> ¿Cómo sé si el cambio funcionó?</h3>
+<p class="sub">Mantén las mismas tareas y déjalas marcadas como están. Cambia solo la forma de entregar la lista. Después, en otra prueba, cambia solo la forma de mostrar el resumen.</p>
+<div class="duas">
+<div class="bloco">
+<img class="quem-img" loading="lazy" alt="" src="../assets/quem-familia.jpg"/>
+<h3>Qué verificar</h3>
+<ul class="lista sim">
+<li><div><strong>¿Aparece la tarea pendiente?</strong><span>Busca “Comprar pan” en el resumen.</span></div></li>
+<li><div><strong>¿Quedó fuera la tarea completada?</strong><span>Busca también “Regar el huerto”.</span></div></li>
+<li><div><strong>¿La regla sigue funcionando después del cambio?</strong><span>Marca la compra como completada. Ahora la lista de tareas pendientes debe quedar vacía.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>Qué puede engañarte</h3>
+<ul class="lista">
+<li><div><strong>Un resumen vacío desde el principio</strong><span>Puede que la app haya leído la columna equivocada. Agrega una tarea que sabes que está pendiente para verificarlo.</span></div></li>
+<li><div><strong>Una pantalla bonita con datos desactualizados</strong><span>Cambia el nombre de una tarea y fíjate si la versión impresa refleja el cambio.</span></div></li>
+</ul>
+</div>
+</div>
+<p class="analogia"><b>Como en el día a día.</b> Cuando cambias la pila de una linterna, prendes y apagas la luz para verificar que el interruptor siga funcionando.</p>
+</div>
+</div></section>
+
+<section id="precisa"><div class="wrap">
+<p class="kicker">Antes de instalar</p>
+<h2>Qué preparar para usar el kit en tu computadora</h2>
+<p class="sub"><strong>¿Solo quieres entender la idea desde tu celular?</strong> Mira <a href="#jeitos">las escenas de la lista de tareas</a> y anota qué cambiarías.</p>
+<div class="duas">
+<div class="bloco">
+<h3>Necesitas</h3>
+<ul class="lista sim">
+<li><div><strong>Una lista de ejemplo.</strong><span>Usa tareas inventadas y escribe cómo debería quedar el resumen. Así puedes probar el kit sin exponer datos personales.</span></div></li>
+<li><div><strong>Copias locales de los proyectos abiertos.</strong><span>Estas copias se llaman clones locales. Git guarda el historial de los archivos. El kit lee la versión guardada que está seleccionada en cada copia. Esa versión se llama HEAD. Los cambios que aún no has registrado quedan fuera.</span></div></li>
+<li><div><strong>Un guion para el ensayo.</strong><span>Escribe qué acción vas a realizar y qué esperas ver. La IA puede organizar ese texto en YAML, un formato de archivo que el kit convierte en una lista de verificación.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>Lo que el kit no promete</h3>
+<ul class="lista">
+<li><div><strong>Entregarte la app lista.</strong><span>Eliges las piezas e indicas cómo combinarlas. El kit te ayuda a elegirlas y a revisar el resultado.</span></div></li>
+<li><div><strong>Elegir por su cuenta el mejor proyecto.</strong><span>La tabla muestra qué se encontró. Por ejemplo, que haya archivos de prueba no indica si las pruebas se superaron.</span></div></li>
+<li><div><strong>Hacer el ensayo por su cuenta.</strong><span>Alguien tiene que ejecutar las acciones y registrar el resultado de cada una. Puedes hacerlo tú o un agente.</span></div></li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section id="comecar"><div class="wrap"><div class="col">
+<p class="kicker">En la práctica</p>
+<h2>Pídele a la IA un plan para tu app</h2>
+<ol class="tres">
+<li><p>Abre Claude Code o Codex en una carpeta dedicada al proyecto.</p></li>
+<li><p>Copia la instrucción de abajo. Si quieres, reemplaza la lista de tareas de casa por una tarea de tu rutina.</p></li>
+<li><p>Lee el plan y pídele a la IA que te muestre qué seguiría igual si cambiaras los datos de entrada. Da el visto bueno para crear la app solo cuando entiendas la respuesta.</p></li>
+</ol>
+<div class="pedido">
+<div class="pedido-barra">
+<p>Empieza con este ejemplo y ajusta la regla a tu gusto.</p>
+<button class="btn" id="copiar" type="button">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span id="copiarTxt">Copiar la instrucción</span></button>
+</div>
+<pre id="pedidoTxt">Lee el README y el PLAYBOOK.md de https://github.com/inematds/refaz-por-modulos. Quiero una app propia que resuma las tareas de casa. Ya regué el huerto y todavía tengo que comprar pan. Quiero ver solo “Comprar pan”. Separa la lectura de la lista, la selección de las tareas pendientes y la presentación del resumen. Muéstrame cómo pasar del texto pegado a una hoja de cálculo y de la pantalla al papel, con un cambio a la vez. Usa un diseño original y reproduce solo funciones que se puedan ver públicamente. Explica el plan con palabras sencillas y espera mi aprobación antes de descargar, instalar o modificar archivos. Luego compara las copias locales que te indique. Muestra las pruebas de cada pieza, la licencia y los créditos necesarios. Propón reutilizar únicamente código abierto compatible. Prepara una lista de pruebas y deja espacio para anotar qué pasó. Indica qué falta probar.</pre>
+</div>
+<span aria-live="polite" class="vh" id="aviso" role="status"></span>
+<div class="cartoes3">
+<div class="bloco"><h3>¿Solo quieres entender cómo funciona sin instalar nada?</h3><p class="mut">Sigue <a href="#jeitos">el cambio de las piezas</a> e intenta escribir el resumen en papel.</p></div>
+<div class="bloco"><h3>¿Dónde puedes descargarlo?</h3><p class="mut">El kit está en una carpeta del proyecto en GitHub. El repositorio es <a href="https://github.com/inematds/refaz-por-modulos" target="_blank" rel="noopener">github.com/inematds/refaz-por-modulos</a>.</p></div>
+<div class="bloco"><h3>¿Tienes perfil técnico?</h3><p class="mut">Los comandos y los archivos están en el <a href="https://github.com/inematds/refaz-por-modulos/blob/main/README.es.md" target="_blank" rel="noopener">README</a>. Para crear la app desde cero, consulta la <a href="https://github.com/inematds/refaz-por-modulos/blob/main/PLAYBOOK.es.md" target="_blank" rel="noopener">guía de implementación</a>.</p></div>
+</div>
+</div></div></section>
+
+<section id="video" data-gv-secao hidden><div class="wrap">
+<p class="kicker">Videos</p>
+<h2>Mira cómo crear tu app por módulos</h2>
+
+<!-- VIDEOS:INICIO (gerado por guia-videos; não editar à mão) -->
+
+
+<!-- VIDEOS:FIM -->
+</div></section>
+
+
+
+<section id="prova"><div class="wrap">
+<p class="kicker">Medido</p>
+<h2>El mismo archivo generó dos informes</h2>
+<div class="numeros">
+<div class="numero"><b>4 tareas</b><span>El resumen contó dos tareas completadas y dos pendientes. El tablero solo mostró los nombres de las tareas pendientes.</span></div>
+<div class="numero"><b>3 de 3</b><span>La prueba registró los totales, los nombres y el resultado para una lista vacía. En una segunda ronda se provocó una falla y se registró lo ocurrido.</span></div>
+</div>
+<p class="sub" style="font-size:.93rem">La prueba se hizo en Linux el 20 de diciembre de 2026 con el ejemplo del kit. Mira los <a href="https://inematds.github.io/refaz-por-modulos/guia/assets/video-troca.png">resultados de la prueba</a> y el <a href="https://inematds.github.io/refaz-por-modulos/guia/assets/video-ensaio.png">caso con falla</a>.</p>
+</div></section>
+
+<section id="perguntas"><div class="wrap"><div class="col">
+<p class="kicker">Preguntas</p>
+<h2>Dudas sobre el primer cambio</h2>
+<div class="faq">
+<details><summary>¿Necesito saber programar para empezar?</summary><p>Puedes definir la regla y preparar un ejemplo en papel. Para crear la app, pídele a la IA que explique cada cambio en los archivos y te muestre cómo comprobar qué efecto tiene.</p></details>
+<details><summary>¿Cuánto cuesta?</summary><p>La guía y el kit son gratuitos. Si usas Claude Code o Codex con tu suscripción, se aplican las condiciones de tu plan.</p></details>
+<details><summary>¿Y si todavía no existe un componente abierto?</summary><p>Describe qué debe recibir y qué debe entregar el componente. Puedes pedir que lo creen desde cero o dejar ese cambio para después.</p></details>
+<details><summary>Mi hoja de cálculo usa «sí» y «no». ¿Sirve?</summary><p>Depende de la pregunta en el título de la columna. En «¿Completada?», un «sí» quita la tarea del resumen. En «¿Pendiente?», un «sí» la mantiene. Muéstrale a la IA el título y un ejemplo.</p></details>
+<details><summary>¿Por qué quedó fuera de la comparación un cambio que hice?</summary><p>La tabla usa la versión registrada en Git. Pídele a la IA que te diga qué versión consultó y comprueba si ya incluye tu cambio.</p></details>
+<details><summary>¿Puedo hacer la prueba sin un agente?</summary><p>Sí. Abre la lista de pasos de la prueba, sigue cada paso y anota lo que observaste. Si no pudiste completar un paso, anota el motivo y déjalo pendiente.</p></details>
+</div>
+</div></div></section>
+
+<section class="fecho"><div class="wrap">
+<h2>¿Qué parte de tu app te gustaría cambiar primero?</h2>
+<p>El kit Rehaz por módulos es gratis en inema.club y puedes usarlo en línea.</p>
+<div class="cta"><a class="btn" href="#comecar">Copiar la instrucción y empezar</a></div>
+<p class="tresv"><a href="#passos">Paso a paso</a> · <a href="https://github.com/inematds/refaz-por-modulos/blob/main/PLAYBOOK.es.md">Construir desde cero (guía de implementación)</a> · <a href="https://github.com/inematds/refaz-por-modulos">El kit en GitHub</a></p>
+</div></section>
+
+</main>
+
+<footer><div class="wrap">
+  <nav aria-label="Pie de página">
+    <span>Rehaz por módulos · kit de INEMA</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <a href="https://github.com/inematds/refaz-por-modulos" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+  <button class="tema" id="tema" type="button">Tema claro</button>
+</div></footer>
+<script>
+var T={"temaClaro": "Tema claro", "temaEscuro": "Tema oscuro", "copiado": "Copiado", "avisoCopiado": "Instrucción copiada.", "selecione": "Selecciona el texto y copia", "pausar": "Pausar", "repetir": "Repetir"};
+(function(){
+  var K='refaz-por-modulos-theme', b=document.body, t=document.getElementById('tema');
+  function rot(){ t.textContent = b.classList.contains('light') ? T.temaEscuro : T.temaClaro; }
+  try{ if(localStorage.getItem(K)==='light') b.classList.add('light'); }catch(e){}
+  rot();
+  t.addEventListener('click',function(){
+    var l=b.classList.toggle('light'); rot();
+    try{ localStorage.setItem(K, l?'light':'dark'); }catch(e){}
+  });
+
+  var bt=document.getElementById('copiar'), lb=document.getElementById('copiarTxt'),
+      tx=document.getElementById('pedidoTxt'), av=document.getElementById('aviso'), orig=lb.textContent, timer;
+  function ok(){ lb.textContent=T.copiado; av.textContent=T.avisoCopiado; clearTimeout(timer);
+    timer=setTimeout(function(){ lb.textContent=orig; av.textContent=''; },2500); }
+  function falhou(){ lb.textContent=T.selecione; var r=document.createRange(); r.selectNodeContents(tx);
+    var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+  function direto(){
+    var a=document.createElement('textarea'); a.value=tx.textContent; a.setAttribute('readonly','');
+    a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select();
+    var feito=false; try{ feito=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(a); return feito;
+  }
+  bt.addEventListener('click',function(){
+    if(direto()){ ok(); return; }
+    var resolvido=false;
+    function fim(f){ return function(){ if(!resolvido){ resolvido=true; f(); } }; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      try{ navigator.clipboard.writeText(tx.textContent).then(fim(ok), fim(falhou)); }catch(e){ fim(falhou)(); }
+      setTimeout(fim(falhou),1500);
+    }else{ falhou(); }
+  });
+})();
+
+/* Um loop rAF só, parado fora da tela; movimento reduzido = estado final parado. */
+(function(){
+  var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches, FIM=3500;
+  var cenas=[].slice.call(document.querySelectorAll('[data-cena]')).map(function(el){
+    var n=+el.getAttribute('data-cena'),passo=+(el.getAttribute('data-ms')||700),btn=el.querySelector('[data-btn]');
+    var s={el:el,passo:passo,total:n*passo+FIM,t:0,vis:false,play:!reduz,btn:btn,its:[].slice.call(el.querySelectorAll('[data-at]'))};
+    btn.onclick=function(){if(s.t>=s.total-1){s.t=0;s.play=true}else s.play=!s.play;btn.textContent=s.play?T.pausar:T.repetir;kick()};
+    if(reduz){s.t=s.total-1;btn.textContent=T.repetir}
+    desenha(s);return s});
+  function desenha(s){var k=Math.floor(s.t/s.passo);s.its.forEach(function(e){var a=+e.getAttribute('data-at');e.classList.toggle('on',k>=a);e.classList.toggle('cur',k===a)})}
+  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){cenas.forEach(function(s){if(s.el===e.target)s.vis=e.isIntersecting})});kick()},{threshold:.2}):null;
+  cenas.forEach(function(s){if(io)io.observe(s.el);else s.vis=true});
+  var rodando=false,ult=0;
+  function kick(){if(!rodando&&cenas.some(function(s){return s.vis&&s.play})){rodando=true;ult=performance.now();requestAnimationFrame(loop)}}
+  function loop(now){var dt=Math.min(64,now-ult),algum=false;ult=now;cenas.forEach(function(s){if(!s.vis||!s.play)return;algum=true;s.t+=dt;if(s.t>=s.total){if(reduz){s.t=s.total-1;s.play=false;s.btn.textContent=T.repetir}else s.t=0}desenha(s)});if(algum)requestAnimationFrame(loop);else rodando=false}
+  kick();
+})();
+</script>
+</body>
+</html>
