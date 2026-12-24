@@ -26,6 +26,26 @@ Em aberto (2 de 4)
 
 Esta é a demonstração pública de referência do exercício. A saída acima mostra duas execuções. Você também pode usar a entrada padrão. Cada linha UTF-8 começa com `[ ]`, `[x]` ou `[X]`, seguida de espaço e descrição. Linhas vazias são ignoradas. Uma tarefa inválida interrompe o relatório e indica a linha.
 
+## O que vem no kit
+
+Este kit serve para você comparar projetos abertos, trocar uma peça do app sem refazer o resto e conferir a demonstração antes de gravar. Para isso, você recebe:
+
+**As peças principais**
+
+- **[Comparador de projetos](comparar-repos)**: mostra numa tabela quais arquivos de cada projeto combinam com as peças procuradas e aponta licenças e testes a conferir.
+- **[Mapa de peças](exemplos/mapa.yaml)**: diz ao comparador que nomes de arquivo procurar para cada peça; você troca os nomes pelos do seu caso.
+- **[Lista de conferência do ensaio](ensaio-demo)**: transforma seu roteiro em lista de passos e soma os acertos, as falhas e as pendências que você anotou.
+- **[App de exemplo com peça trocável](relatorio)**: lê uma lista de tarefas e mostra os totais ou os nomes em aberto, conforme o formato escolhido.
+- **[Duas peças de saída](amostras)**: recebem os mesmos dados e montam textos diferentes: uma linha de totais ou um quadro de nomes.
+
+**O que vem junto**
+
+- **[Playbook com pedidos para a IA](PLAYBOOK.md)**: ensina a montar o kit desde a pasta vazia e traz sete pedidos prontos para orientar a IA em cada etapa.
+- **[Roteiro de ensaio e registros](exemplos)**: mostram como escrever cada passo e anotar o que foi visto, com uma rodada certa e outra com falha proposital.
+- **[Lista de tarefas inventada](exemplos/tarefas.txt)**: traz quatro tarefas fictícias para você testar o app sem usar dados pessoais.
+- **[Criador de projetos de treino](materializar)**: cria dois pequenos projetos com histórico Git, prontos para você praticar a comparação.
+- **[Testes do kit](test_kit.py)**: conferem os programas do kit com casos certos e errados, como lista inválida e registro incompleto.
+
 ## O processo, do início ao fim
 
 Use Linux, Python 3.10+, Git 2.39+ e PyYAML 6 já disponíveis. Rode na raiz. O kit funciona localmente, sem serviços ou credenciais.

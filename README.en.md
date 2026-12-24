@@ -26,6 +26,26 @@ Em aberto (2 de 4)
 
 This is the public reference demo for the exercise. The output above shows two runs. You can also use standard input. Each UTF-8 line starts with `[ ]`, `[x]`, or `[X]`, followed by a space and a description. The report skips blank lines. An invalid task stops the report and identifies the line.
 
+## What’s in the kit
+
+This kit helps you compare open-source projects, change one part of your app without rebuilding the rest, and check the demo before you record it. Here’s what you get:
+
+**The main pieces**
+
+- **[Project comparer](comparar-repos)**: shows in a table which files in each project match the pieces you're looking for and points to licenses and tests to check.
+- **[Piece map](exemplos/mapa.yaml)**: tells the comparer which file names to look for with each piece; you replace the names with the ones from your own case.
+- **[Rehearsal checklist](ensaio-demo)**: turns your script into a list of steps and adds up the passes, failures, and open items you wrote down.
+- **[Sample app with a swappable component](relatorio)**: reads a task list and shows the totals or the names of the open tasks, depending on the format you choose.
+- **[Two output components](amostras)**: receive the same data and build different text: a single line of totals or a board of task names.
+
+**What comes with it**
+
+- **[Playbook with prompts for the AI](PLAYBOOK.en.md)**: teaches you to build the kit starting from an empty folder and includes seven ready-to-use prompts to guide the AI at each step.
+- **[Rehearsal script and logs](exemplos)**: show how to write each step and note what you saw, with one run that passes and another with a failure added on purpose.
+- **[Made-up task list](exemplos/tarefas.txt)**: includes four fictional tasks so you can test the app without using personal data.
+- **[Practice project creator](materializar)**: creates two small projects with Git history, ready for you to practice the comparison.
+- **[Kit tests](test_kit.py)**: check the kit's programs with passing and failing cases, such as an invalid list and an incomplete log.
+
 ## The process from start to finish
 
 Use Linux with Python 3.10+, Git 2.39+, and PyYAML 6 already installed. Run the commands from the repository root. The kit runs locally without services or credentials.

@@ -26,6 +26,26 @@ Em aberto (2 de 4)
 
 Esta es la demostración pública de referencia del ejercicio. La salida anterior muestra dos ejecuciones. También puedes usar la entrada estándar. Cada línea UTF-8 comienza con `[ ]`, `[x]` o `[X]`, seguido de un espacio y una descripción. Las líneas vacías se ignoran. Si una tarea no es válida, se interrumpe el informe y se indica la línea.
 
+## Qué incluye el kit
+
+Este kit te ayuda a comparar proyectos de código abierto, cambiar una pieza de la app sin rehacer el resto y revisar la demostración antes de grabar. Para eso, recibes lo siguiente:
+
+**Las piezas principales**
+
+- **[Comparador de proyectos](comparar-repos)**: muestra en una tabla qué archivos de cada proyecto coinciden con las piezas buscadas y señala licencias y pruebas por revisar.
+- **[Mapa de piezas](exemplos/mapa.yaml)**: le indica al comparador qué nombres de archivo buscar para cada pieza; tú cambias los nombres por los de tu caso.
+- **[Lista de verificación del ensayo](ensaio-demo)**: convierte tu guion en una lista de pasos y suma los aciertos, las fallas y los pendientes que anotaste.
+- **[App de ejemplo con pieza intercambiable](relatorio)**: lee una lista de tareas y muestra los totales o los nombres de las tareas pendientes, según el formato elegido.
+- **[Dos piezas de salida](amostras)**: reciben los mismos datos y arman textos distintos: una línea de totales o un cuadro de nombres.
+
+**Lo que viene incluido**
+
+- **[Playbook con instrucciones para la IA](PLAYBOOK.es.md)**: enseña a armar el kit desde la carpeta vacía y trae siete instrucciones listas para guiar a la IA en cada etapa.
+- **[Guion de ensayo y registros](exemplos)**: muestran cómo escribir cada paso y anotar lo que se vio, con una ronda correcta y otra con una falla intencional.
+- **[Lista de tareas inventada](exemplos/tarefas.txt)**: trae cuatro tareas ficticias para que pruebes la app sin usar datos personales.
+- **[Creador de proyectos de práctica](materializar)**: crea dos pequeños proyectos con historial de Git, listos para que practiques la comparación.
+- **[Pruebas del kit](test_kit.py)**: revisan los programas del kit con casos correctos e incorrectos, como una lista inválida y un registro incompleto.
+
 ## El proceso, de principio a fin
 
 Usa Linux con Python 3.10+, Git 2.39+ y PyYAML 6 ya disponibles. Ejecuta los comandos en la raíz del repositorio. El kit funciona localmente, sin servicios ni credenciales.
