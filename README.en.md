@@ -26,6 +26,13 @@ Em aberto (2 de 4)
 
 This is the public reference demo for the exercise. The output above shows two runs. You can also use standard input. Each UTF-8 line starts with `[ ]`, `[x]`, or `[X]`, followed by a space and a description. The report skips blank lines. An invalid task stops the report and identifies the line.
 
+## How much it costs
+
+The guide and the kit are free and open. The programs run on your computer, with no usage fees. AI is optional: to use the ready-made prompts, you need a Claude Code or Codex subscription. Check the price on the official website.
+
+- **🧠 AI:** If you want, it reads the demo, writes the plan, suggests modules, ranks what users ask for, and helps with the trial run. This uses up your plan's limit.
+- **⚙️ Software, no AI:** Compares the local copies of the projects, generates the reports, builds the trial run checklist, and runs the tests. Uses no AI.
+
 ## What’s in the kit
 
 This kit helps you compare open-source projects, change one part of your app without rebuilding the rest, and check the demo before you record it. Here’s what you get:

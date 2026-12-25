@@ -26,6 +26,13 @@ Em aberto (2 de 4)
 
 Esta es la demostración pública de referencia del ejercicio. La salida anterior muestra dos ejecuciones. También puedes usar la entrada estándar. Cada línea UTF-8 comienza con `[ ]`, `[x]` o `[X]`, seguido de un espacio y una descripción. Las líneas vacías se ignoran. Si una tarea no es válida, se interrumpe el informe y se indica la línea.
 
+## Cuánto cuesta
+
+La guía y el kit son gratuitos y abiertos. Los programas se ejecutan en tu computadora, sin cobro por uso. La IA es opcional: para usar las instrucciones listas, necesitas tener una suscripción a Claude Code o a Codex. Consulta el precio en el sitio oficial.
+
+- **🧠 IA:** Si quieres, lee la demostración, escribe el plan, sugiere piezas, ordena lo que pide quien va a usar la app y ayuda en el ensayo. Esto consume el límite de tu plan.
+- **⚙️ Programa, sin IA:** Compara las copias locales de los proyectos, genera los informes, arma la lista del ensayo y ejecuta las pruebas. No consume IA.
+
 ## Qué incluye el kit
 
 Este kit te ayuda a comparar proyectos de código abierto, cambiar una pieza de la app sin rehacer el resto y revisar la demostración antes de grabar. Para eso, recibes lo siguiente:
